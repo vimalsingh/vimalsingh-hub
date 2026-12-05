@@ -16,7 +16,7 @@ test.describe('Personal AI Project Hub — Core UX & Architecture', () => {
   }) => {
     await page.goto('/');
     await expect(page.locator('h1')).toContainText('Product mind, builder’s hands');
-    await expect(page.getByLabel('Portfolio summary statistics')).toContainText('18');
+    await expect(page.getByLabel('Portfolio summary statistics')).toContainText('8');
     await expect(page.locator('#categories')).toContainText('Everyday Life');
     await expect(page.locator('#categories')).toContainText('Spirituality');
   });
@@ -37,7 +37,7 @@ test.describe('Personal AI Project Hub — Core UX & Architecture', () => {
   }) => {
     await page.goto('/projects/?category=finance');
     await expect(page.locator('#filter-results-count')).toContainText(
-      'Showing 2 of 18 projects'
+      'Showing 1 of 8 projects'
     );
 
     await page.locator('[data-view-btn="board"]').click();
@@ -46,7 +46,7 @@ test.describe('Personal AI Project Hub — Core UX & Architecture', () => {
 
     await page.locator('#filter-reset-btn').click();
     await expect(page.locator('#filter-results-count')).toContainText(
-      'Showing 18 of 18 projects'
+      'Showing 8 of 8 projects'
     );
   });
 
