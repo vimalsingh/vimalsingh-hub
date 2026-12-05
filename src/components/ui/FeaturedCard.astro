@@ -1,0 +1,169 @@
+---
+import { Picture } from 'astro:assets';
+import { ArrowRight, CheckCircle2, ShieldAlert } from '@lucide/astro';
+import Badge from './Badge.astro';
+import Button from './Button.astro';
+import CategoryIcon from './CategoryIcon.astro';
+import { getCategoryBySlug, DISCLAIMERS } from '@/site.config';
+import { formatShortDate, formatIsoDate } from '@/utils/dates';
+import type { ProjectEntry } from '@/utils/content';
+
+interface Props {
+  project: ProjectEntry;
+  priority?: boolean;
+  class?: string;
+}
+
+const { project, priority = false, class: className = '' } = Astro.props;
+const { data } = project;
+const category = getCategoryBySlug(data.category);
+
+const showHonestAiNotice =
+  data.disclaimerLevel === 'health' ||
+  data.disclaimerLevel === 'finance' ||
+  data.disclaimerLevel === 'spiritual';
+
+const disclaimerText = showHonestAiNotice
+  ? DISCLAIMERS[data.disclaimerLevel as 'health' | 'finance' | 'spiritual'].short
+  : null;
+---
+
+<article
+  data-category={data.category}
+  class:list={[
+    'group relative grid grid-cols-1 lg:grid-cols-12 rounded-[var(--radius-lg)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] border-t-[3px] border-t-[var(--cat-accent)] shadow-[var(--shadow-card)] overflow-hidden card-lift',
+    className,
+  ]}
+>
+  <!-- Cover Visual Column -->
+  <div
+    class="lg:col-span-5 bg-[var(--bg-subtle)] border-b lg:border-b-0 lg:border-r border-[var(--border-subtle)] relative overflow-hidden flex items-center justify-center p-4 sm:p-6"
+  >
+    <a
+      href={`/projects/${data.slug}/`}
+      tabindex="-1"
+      aria-hidden="true"
+      class="block w-full overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-subtle)] shadow-xs"
+    >
+      <Picture
+        src={data.cover.src}
+        formats={['avif', 'webp']}
+        widths={[480, 768, 960]}
+        sizes="(max-width: 1024px) 100vw, 42vw"
+        alt={data.cover.alt}
+        loading={priority ? 'eager' : 'lazy'}
+        decoding={priority ? 'sync' : 'async'}
+        class="w-full h-auto aspect-[16/10] object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+      />
+    </a>
+  </div>
+
+  <!-- Editorial Content Column -->
+  <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
+    <div class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          {
+            category && (
+              <a
+                href={`/category/${category.slug}/`}
+                class="inline-flex items-center gap-1.5 text-xs font-mono-meta font-semibold text-[var(--cat-accent)] hover:underline no-underline"
+              >
+                <CategoryIcon name={category.icon} size={15} />
+                <span>{category.label}</span>
+              </a>
+            )
+          }
+          <span class="text-[var(--border-strong)]" aria-hidden="true">·</span>
+          <Badge kind="type" projectType={data.type} />
+          <Badge kind="cost" cost={data.agentInfo.costToUse} />
+          {data.isSample && <Badge kind="sample" />}
+        </div>
+
+        <div
+          class="flex items-center gap-2.5 text-xs font-mono-meta text-[var(--ink-muted)]"
+        >
+          <Badge kind="status" status={data.status} />
+          <time datetime={formatIsoDate(data.updatedDate)}>
+            {formatShortDate(data.updatedDate)}
+          </time>
+        </div>
+      </div>
+
+      <div>
+        <h3
+          class="text-2xl sm:text-3xl font-serif-editorial font-semibold text-[var(--ink-primary)] leading-tight"
+        >
+          <a
+            href={`/projects/${data.slug}/`}
+            class="hover:text-[var(--accent-primary)] transition-colors no-underline"
+          >
+            {data.title}
+          </a>
+        </h3>
+        <p
+          class="mt-2 text-base text-[var(--ink-secondary)] leading-relaxed max-w-[62ch]"
+        >
+          {data.summary}
+        </p>
+      </div>
+
+      <!-- Capabilities list -->
+      <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1" aria-label="Capabilities">
+        {
+          data.capabilities.slice(0, 4).map((cap) => (
+            <li class="flex items-start gap-2 text-sm text-[var(--ink-primary)]">
+              <CheckCircle2
+                size={16}
+                class="mt-0.5 shrink-0 text-[var(--cat-accent)]"
+                aria-hidden="true"
+              />
+              <span>{cap}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      {
+        showHonestAiNotice && disclaimerText && (
+          <p class="flex items-start gap-2 text-xs text-[var(--ink-secondary)] bg-[var(--bg-subtle)] px-3 py-2 rounded-[var(--radius-sm)] border border-[var(--border-subtle)]">
+            <ShieldAlert
+              size={15}
+              class="shrink-0 mt-0.5 text-[var(--accent-primary)]"
+              aria-hidden="true"
+            />
+            <span>{disclaimerText}</span>
+          </p>
+        )
+      }
+    </div>
+
+    <!-- Actions -->
+    <div
+      class="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3"
+    >
+      <div class="flex flex-wrap items-center gap-3">
+        {
+          data.links.appUrl && (
+            <Button
+              href={data.links.appUrl}
+              variant="primary"
+              size="md"
+              external={true}
+              showNewTabHint={true}
+            >
+              Open agent
+            </Button>
+          )
+        }
+        <Button href={`/projects/${data.slug}/`} variant="secondary" size="md">
+          Read case study <ArrowRight size={15} aria-hidden="true" />
+        </Button>
+      </div>
+
+      <span class="text-xs font-mono-meta text-[var(--ink-muted)]">
+        Runs on {data.agentInfo.runsOn}
+      </span>
+    </div>
+  </div>
+</article>

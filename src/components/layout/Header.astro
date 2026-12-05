@@ -1,0 +1,167 @@
+---
+import { Search, Menu, X } from '@lucide/astro';
+import Emblem from '@/components/ui/Emblem.astro';
+import ThemeToggle from '@/components/ui/ThemeToggle.astro';
+import { SITE_CONFIG } from '@/site.config';
+
+const pathname = Astro.url.pathname;
+
+const navItems = [
+  { label: 'Projects', href: '/projects/' },
+  { label: 'Lab Notes', href: '/lab-notes/' },
+  { label: 'How I Build', href: '/how-i-build/' },
+  { label: 'About', href: '/about/' },
+  { label: 'Contact', href: '/contact/' },
+];
+
+function isActive(href: string): boolean {
+  if (href === '/') return pathname === '/';
+  return pathname.startsWith(href);
+}
+---
+
+<header
+  class="sticky top-0 z-40 w-full border-b border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md"
+>
+  <div
+    class="mx-auto max-w-[var(--container-max)] px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4"
+  >
+    <!-- Brand -->
+    <a
+      href="/"
+      class="inline-flex items-center gap-2.5 text-[var(--ink-primary)] no-underline group shrink-0"
+    >
+      <Emblem size="sm" />
+      <div class="flex flex-col">
+        <span
+          class="font-serif-editorial font-semibold text-base sm:text-lg leading-none tracking-tight group-hover:text-[var(--accent-primary)] transition-colors"
+        >
+          {SITE_CONFIG.name}
+        </span>
+        <span
+          class="text-[11px] font-mono-meta text-[var(--ink-muted)] leading-none mt-1 hidden sm:inline"
+        >
+          AI Project Hub
+        </span>
+      </div>
+    </a>
+
+    <!-- Desktop Primary Navigation -->
+    <nav aria-label="Primary" class="hidden lg:flex items-center gap-1">
+      {
+        navItems.map((item) => {
+          const active = isActive(item.href);
+          return (
+            <a
+              href={item.href}
+              aria-current={active ? 'page' : undefined}
+              class:list={[
+                'px-3 py-1.5 rounded-[var(--radius-sm)] text-sm font-medium whitespace-nowrap transition-colors no-underline',
+                active
+                  ? 'text-[var(--accent-primary)] bg-[var(--accent-tint)]'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]',
+              ]}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <!-- Actions: Search + Theme + Mobile Menu -->
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        data-open-search
+        title="Search projects and notes (Command or Control + K)"
+        class="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-subtle)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-xs text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors cursor-pointer"
+      >
+        <Search size={15} aria-hidden="true" />
+        <span class="sr-only sm:not-sr-only">Search</span>
+        <kbd
+          aria-hidden="true"
+          class="hidden lg:inline-block px-1.5 py-0.5 text-[10px] font-mono-meta rounded bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--ink-muted)]"
+        >
+          ⌘K
+        </kbd>
+      </button>
+
+      <div class="hidden sm:block">
+        <ThemeToggle />
+      </div>
+
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Toggle navigation menu"
+        class="lg:hidden p-2 rounded-[var(--radius-sm)] text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] border border-[var(--border-subtle)] cursor-pointer"
+      >
+        <Menu size={20} data-icon-open aria-hidden="true" />
+        <X size={20} data-icon-close class="hidden" aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Thumb-Friendly Drawer -->
+  <div
+    id="mobile-nav-drawer"
+    hidden
+    class="lg:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 pt-3 pb-5 space-y-4 shadow-lg"
+  >
+    <nav aria-label="Mobile primary" class="flex flex-col space-y-1">
+      {
+        navItems.map((item) => {
+          const active = isActive(item.href);
+          return (
+            <a
+              href={item.href}
+              aria-current={active ? 'page' : undefined}
+              class:list={[
+                'px-3.5 py-2.5 rounded-[var(--radius-sm)] text-base font-medium no-underline',
+                active
+                  ? 'text-[var(--accent-primary)] bg-[var(--accent-tint)]'
+                  : 'text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]',
+              ]}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <div
+      class="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between"
+    >
+      <span class="text-xs font-mono-meta text-[var(--ink-secondary)]">Theme</span>
+      <ThemeToggle />
+    </div>
+  </div>
+</header>
+
+<script>
+  function initMobileNav() {
+    const toggle = document.getElementById('mobile-menu-toggle');
+    const drawer = document.getElementById('mobile-nav-drawer');
+    if (!toggle || !drawer || toggle.hasAttribute('data-bound')) return;
+    toggle.setAttribute('data-bound', 'true');
+
+    const openIcon = toggle.querySelector('[data-icon-open]');
+    const closeIcon = toggle.querySelector('[data-icon-close]');
+
+    toggle.addEventListener('click', () => {
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      const next = !expanded;
+      toggle.setAttribute('aria-expanded', String(next));
+      drawer.hidden = !next;
+      openIcon?.classList.toggle('hidden', next);
+      closeIcon?.classList.toggle('hidden', !next);
+    });
+  }
+
+  initMobileNav();
+  document.addEventListener('astro:after-swap', initMobileNav);
+</script>

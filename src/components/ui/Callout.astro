@@ -1,0 +1,74 @@
+---
+import { Info, ShieldAlert, HeartPulse, Landmark, Compass } from '@lucide/astro';
+import { DISCLAIMERS, type DisclaimerLevel } from '@/site.config';
+
+interface Props {
+  variant?: 'info' | 'warning' | Exclude<DisclaimerLevel, 'none'>;
+  title?: string;
+  compact?: boolean;
+  class?: string;
+}
+
+const { variant = 'info', title, compact = false, class: className = '' } = Astro.props;
+
+const isDisclaimer =
+  variant === 'general' ||
+  variant === 'health' ||
+  variant === 'finance' ||
+  variant === 'spiritual';
+
+const disclaimerData = isDisclaimer ? DISCLAIMERS[variant] : null;
+const heading = title ?? disclaimerData?.badge ?? 'Note';
+
+const IconMap = {
+  info: Info,
+  warning: ShieldAlert,
+  general: Info,
+  health: HeartPulse,
+  finance: Landmark,
+  spiritual: Compass,
+} as const;
+
+const Icon = IconMap[variant];
+---
+
+<aside
+  aria-label={heading}
+  class:list={[
+    'rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--ink-primary)]',
+    compact ? 'px-3.5 py-2.5 text-xs' : 'p-4 sm:p-5 text-sm',
+    className,
+  ]}
+>
+  <div class="flex items-start gap-3">
+    <Icon
+      size={compact ? 16 : 18}
+      stroke-width={1.85}
+      class="mt-0.5 shrink-0 text-[var(--accent-primary)]"
+      aria-hidden="true"
+    />
+    <div class="space-y-1 min-w-0">
+      <p class="font-semibold text-[var(--ink-primary)] leading-snug">
+        {heading}
+      </p>
+      <div class="text-[var(--ink-secondary)] leading-relaxed">
+        {
+          Astro.slots.has('default') ? (
+            <slot />
+          ) : disclaimerData ? (
+            <p>
+              {compact ? disclaimerData.short : disclaimerData.full}{' '}
+              <a
+                href="/disclaimer/"
+                class="underline underline-offset-2 text-[var(--accent-primary)] hover:text-[var(--accent-hover)] font-medium"
+              >
+                Read full disclaimer
+              </a>
+              .
+            </p>
+          ) : null
+        }
+      </div>
+    </div>
+  </div>
+</aside>

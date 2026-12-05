@@ -1,0 +1,26 @@
+# Build output
+dist/
+.astro/
+
+# Dependencies
+node_modules/
+
+# Environment files (Hub requires none; kept to guard against accidental commits)
+.env
+.env.*
+!.env.example
+
+# Test & audit artifacts
+playwright-report/
+test-results/
+coverage/
+.lighthouseci/
+
+# Wrangler / local state (for optional agent-starter or Workers preview)
+.wrangler/
+.dev.vars
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log

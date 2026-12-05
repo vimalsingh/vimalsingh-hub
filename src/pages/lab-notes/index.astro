@@ -1,0 +1,196 @@
+---
+import { render } from 'astro:content';
+import { Rss } from '@lucide/astro';
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import Badge from '@/components/ui/Badge.astro';
+import Tag from '@/components/ui/Tag.astro';
+import { CATEGORIES, getCategoryBySlug } from '@/site.config';
+import { getVisibleLabNotes, getVisibleProjects } from '@/utils/content';
+import { formatShortDate, formatIsoDate } from '@/utils/dates';
+
+const notes = await getVisibleLabNotes();
+const projects = await getVisibleProjects();
+
+const projectMap = Object.fromEntries(projects.map((p) => [p.data.slug, p.data.title]));
+
+const renderedNotes = await Promise.all(
+  notes.map(async (note) => {
+    const { Content } = await render(note);
+    return { note, Content };
+  })
+);
+---
+
+<BaseLayout
+  title="Lab Notes & Build Log"
+  description="Dated iterations, architectural decisions, guardrails, and release notes across Vimal Singh's AI projects."
+  ogImage="/og/default.png"
+>
+  <div
+    class="mx-auto max-w-[var(--container-max)] px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10"
+  >
+    <header
+      class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-[var(--border-subtle)]"
+    >
+      <div class="space-y-3 max-w-[66ch]">
+        <Breadcrumbs items={[{ label: 'Lab Notes' }]} />
+        <h1 class="text-[length:var(--text-h1)] font-serif-editorial font-semibold">
+          Lab Notes
+        </h1>
+        <p class="text-[var(--ink-secondary)] leading-relaxed">
+          A chronological log of releases, prompt guardrails, failure modes caught in
+          testing, and lessons learned while building small, useful AI agents.
+        </p>
+      </div>
+
+      <a
+        href="/rss.xml"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-[var(--radius-sm)] bg-[var(--bg-surface)] border border-[var(--border-strong)] text-sm font-medium text-[var(--accent-primary)] hover:bg-[var(--bg-subtle)] no-underline shrink-0"
+      >
+        <Rss size={16} aria-hidden="true" />
+        <span>Subscribe via RSS</span>
+      </a>
+    </header>
+
+    <!-- Category quick filter chips -->
+    <div
+      class="flex flex-wrap items-center gap-2"
+      role="group"
+      aria-label="Filter lab notes by category"
+    >
+      <button
+        type="button"
+        data-note-cat=""
+        aria-pressed="true"
+        class="note-filter-btn px-3 py-1 rounded-full text-xs font-mono-meta border border-[var(--border-strong)] cursor-pointer"
+      >
+        All ({notes.length})
+      </button>
+      {
+        CATEGORIES.map((cat) => {
+          const cnt = notes.filter((n) => n.data.category === cat.slug).length;
+          if (cnt === 0) return null;
+          return (
+            <button
+              type="button"
+              data-note-cat={cat.slug}
+              aria-pressed="false"
+              class="note-filter-btn px-3 py-1 rounded-full text-xs font-mono-meta border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] cursor-pointer"
+            >
+              {cat.label} ({cnt})
+            </button>
+          );
+        })
+      }
+    </div>
+
+    <div class="space-y-8 max-w-4xl">
+      {
+        renderedNotes.map(({ note, Content }) => {
+          const { data } = note;
+          const cat = data.category ? getCategoryBySlug(data.category) : undefined;
+          const projTitle = data.projectSlug
+            ? (projectMap[data.projectSlug] ?? data.projectSlug)
+            : undefined;
+
+          return (
+            <article
+              id={data.slug}
+              data-note-entry
+              data-category={data.category ?? ''}
+              class="scroll-mt-24 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 shadow-[var(--shadow-card)] space-y-4"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-meta text-[var(--ink-muted)]">
+                <div class="flex flex-wrap items-center gap-2">
+                  <time
+                    datetime={formatIsoDate(data.date)}
+                    class="font-semibold text-[var(--ink-primary)]"
+                  >
+                    {formatShortDate(data.date)}
+                  </time>
+                  <span aria-hidden="true">·</span>
+                  <Badge kind="neutral" label={data.kind} />
+                  {cat && (
+                    <a
+                      href={`/category/${cat.slug}/`}
+                      class="text-[var(--accent-primary)] hover:underline no-underline"
+                    >
+                      {cat.label}
+                    </a>
+                  )}
+                  {data.isSample && <Badge kind="sample" />}
+                </div>
+
+                {data.projectSlug && projTitle && (
+                  <a
+                    href={`/projects/${data.projectSlug}/`}
+                    class="text-[var(--accent-primary)] hover:underline font-medium no-underline"
+                  >
+                    Project: {projTitle} →
+                  </a>
+                )}
+              </div>
+
+              <h2 class="text-xl sm:text-2xl font-serif-editorial font-semibold">
+                <a
+                  href={`#${data.slug}`}
+                  class="hover:text-[var(--accent-primary)] no-underline"
+                >
+                  {data.title}
+                </a>
+              </h2>
+
+              <div class="editorial-prose text-sm sm:text-base">
+                <Content />
+              </div>
+
+              {data.tags.length > 0 && (
+                <div class="pt-2 flex flex-wrap gap-1.5">
+                  {data.tags.map((t) => (
+                    <Tag label={t} />
+                  ))}
+                </div>
+              )}
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .note-filter-btn[aria-pressed='true'] {
+    background-color: var(--accent-primary);
+    color: var(--ink-on-accent);
+    border-color: transparent;
+  }
+</style>
+
+<script>
+  function initLabNoteFilter() {
+    const buttons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[data-note-cat]')
+    );
+    const entries = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-note-entry]')
+    );
+    if (buttons.length === 0) return;
+
+    buttons.forEach((btn) => {
+      if (btn.hasAttribute('data-bound')) return;
+      btn.setAttribute('data-bound', 'true');
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.noteCat ?? '';
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        entries.forEach((entry) => {
+          entry.hidden = Boolean(selected && entry.dataset.category !== selected);
+        });
+      });
+    });
+  }
+
+  initLabNoteFilter();
+  document.addEventListener('astro:after-swap', initLabNoteFilter);
+</script>

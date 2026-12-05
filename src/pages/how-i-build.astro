@@ -1,0 +1,125 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import Card from '@/components/ui/Card.astro';
+import Callout from '@/components/ui/Callout.astro';
+import { SITE_CONFIG } from '@/site.config';
+---
+
+<BaseLayout
+  title="How I Build"
+  description="Architectural principles behind Vimal Singh's Hub + Subdomain Agents setup: provider-agnostic models, human-in-the-loop checkpoints, and strict spend caps."
+>
+  <div
+    class="mx-auto max-w-[var(--container-max)] px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12"
+  >
+    <header class="space-y-3 max-w-[68ch]">
+      <Breadcrumbs items={[{ label: 'How I Build' }]} />
+      <h1 class="text-[length:var(--text-h1)] font-serif-editorial font-semibold">
+        How I Build &amp; Host Agents
+      </h1>
+      <p
+        class="text-[length:var(--text-body-lg)] text-[var(--ink-secondary)] leading-relaxed"
+      >
+        Six engineering and product rules that keep personal AI projects genuinely useful,
+        inexpensive to run, and free from vendor lock-in.
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <Card padding="lg" class="space-y-2">
+        <p class="text-xs font-mono-meta text-[var(--accent-primary)]">
+          01 · ARCHITECTURE
+        </p>
+        <h2 class="text-xl font-serif-editorial font-semibold">
+          Static Hub + Isolated Subdomain Agents
+        </h2>
+        <p class="text-sm text-[var(--ink-secondary)] leading-relaxed">
+          <code>{SITE_CONFIG.domain}</code> is pre-built static HTML served from the edge at
+          zero runtime cost. Each agent lives in its own repository and deploys independently
+          to a subdomain (like <code>travel.{SITE_CONFIG.domain}</code>), so one prototype
+          never jeopardizes another.
+        </p>
+      </Card>
+
+      <Card padding="lg" class="space-y-2">
+        <p class="text-xs font-mono-meta text-[var(--accent-primary)]">
+          02 · PORTABILITY
+        </p>
+        <h2 class="text-xl font-serif-editorial font-semibold">
+          Provider-Agnostic Model Interfaces
+        </h2>
+        <p class="text-sm text-[var(--ink-secondary)] leading-relaxed">
+          Agents speak plain HTTP through standard OpenAI-compatible chat/JSON schemas
+          rather than proprietary SDKs—making it trivial to test locally against Ollama
+          for $0 or swap providers in two lines of config.
+        </p>
+      </Card>
+
+      <Card padding="lg" class="space-y-2">
+        <p class="text-xs font-mono-meta text-[var(--accent-primary)]">
+          03 · RELIABILITY
+        </p>
+        <h2 class="text-xl font-serif-editorial font-semibold">
+          Deterministic Code First, LLMs Second
+        </h2>
+        <p class="text-sm text-[var(--ink-secondary)] leading-relaxed">
+          Language models never do arithmetic, date math, or PII redaction when 30 lines
+          of unit-tested TypeScript can do it deterministically in the browser.
+        </p>
+      </Card>
+
+      <Card padding="lg" class="space-y-2">
+        <p class="text-xs font-mono-meta text-[var(--accent-primary)]">
+          04 · HUMAN AGENCY
+        </p>
+        <h2 class="text-xl font-serif-editorial font-semibold">
+          Explicit Human-in-the-Loop Checkpoints
+        </h2>
+        <p class="text-sm text-[var(--ink-secondary)] leading-relaxed">
+          Good agents draft, cluster, question, and prepare—then pause so a human can
+          inspect assumptions before exporting, acting, or deciding.
+        </p>
+      </Card>
+
+      <Card padding="lg" class="space-y-2">
+        <p class="text-xs font-mono-meta text-[var(--accent-primary)]">
+          05 · WALLET SAFETY
+        </p>
+        <h2 class="text-xl font-serif-editorial font-semibold">
+          Secrets at the Edge &amp; Hard Spend Caps
+        </h2>
+        <p class="text-sm text-[var(--ink-secondary)] leading-relaxed">
+          API keys live strictly in encrypted Worker secrets (never in Git or client
+          bundles), paired with per-IP rate limits, daily request caps, and
+          Bring-Your-Own-Key (BYOK) modes.
+        </p>
+      </Card>
+
+      <Card padding="lg" class="space-y-2">
+        <p class="text-xs font-mono-meta text-[var(--accent-primary)]">06 · LONGEVITY</p>
+        <h2 class="text-xl font-serif-editorial font-semibold">
+          Maintainable With Just a Text Editor &amp; Git
+        </h2>
+        <p class="text-sm text-[var(--ink-secondary)] leading-relaxed">
+          Every project page and lab note is plain Markdown validated by Zod
+          schemas—editable offline years from now without any AI subscription or hosted
+          CMS.
+        </p>
+      </Card>
+    </div>
+
+    <div class="max-w-3xl">
+      <Callout variant="general" title="Honest Labeling Across Every Stage">
+        <p>
+          Prototypes are labeled <strong>Idea</strong>, <strong>Building</strong>, <strong
+            >Beta</strong
+          >, <strong>Live</strong>, <strong>Paused</strong>, or <strong>Archived</strong> so
+          visitors immediately know whether an app is battle-tested or a weekend sketch—and
+          projects in Health, Finance, and Spirituality always state their non-professional
+          boundaries upfront.
+        </p>
+      </Callout>
+    </div>
+  </div>
+</BaseLayout>

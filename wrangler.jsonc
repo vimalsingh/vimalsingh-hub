@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers with Static Assets configuration (Option C in DEPLOY.md).
+  // Serves the pre-built static ./dist folder at the edge with $0 static bandwidth.
+  "name": "vimal-personal-ai-hub",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+}

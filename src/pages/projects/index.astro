@@ -1,0 +1,337 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import FilterBar from '@/components/ui/FilterBar.astro';
+import ProjectCard from '@/components/ui/ProjectCard.astro';
+import Badge from '@/components/ui/Badge.astro';
+import { PROJECT_STATUSES } from '@/site.config';
+import { getVisibleProjects } from '@/utils/content';
+import { getUtcYear } from '@/utils/dates';
+
+const projects = await getVisibleProjects();
+
+const allTags = Array.from(new Set(projects.flatMap((p) => p.data.tags))).sort((a, b) =>
+  a.localeCompare(b)
+);
+
+const allYears = Array.from(
+  new Set(projects.map((p) => getUtcYear(p.data.updatedDate)))
+).sort((a, b) => b - a);
+---
+
+<BaseLayout
+  title="All AI Projects"
+  description="Browse, filter, and search every AI agent, tool, app, dataset, and experiment by category, type, lifecycle status, and tag."
+  ogImage="/og/default.png"
+>
+  <div
+    class="mx-auto max-w-[var(--container-max)] px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8"
+  >
+    <div class="space-y-3 max-w-[68ch]">
+      <Breadcrumbs items={[{ label: 'Projects' }]} />
+      <h1 class="text-[length:var(--text-h1)] font-serif-editorial font-semibold">
+        Project Directory
+      </h1>
+      <p class="text-[var(--ink-secondary)] text-base leading-relaxed">
+        Every agent, utility, and experiment in one place. Filter across any combination
+        of domain, type, status, tag, or year—your current view syncs automatically to the
+        URL so you can bookmark or share it.
+      </p>
+    </div>
+
+    <FilterBar tags={allTags} years={allYears} totalCount={projects.length} />
+
+    <!-- Grid & Compact List Container -->
+    <div
+      id="projects-collection-view"
+      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+    >
+      {projects.map((project) => <ProjectCard project={project} variant="grid" />)}
+    </div>
+
+    <!-- Status Board View Container (Grouped by Status) -->
+    <div
+      id="projects-board-view"
+      hidden
+      class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 items-start"
+    >
+      {
+        PROJECT_STATUSES.map((statusDef) => {
+          const items = projects.filter((p) => p.data.status === statusDef.value);
+          return (
+            <section
+              data-board-column={statusDef.value}
+              class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4 space-y-3"
+            >
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border-subtle)]">
+                <Badge kind="status" status={statusDef.value} />
+                <span
+                  data-board-count={statusDef.value}
+                  class="text-xs font-mono-meta text-[var(--ink-muted)]"
+                >
+                  {items.length}
+                </span>
+              </div>
+              <p class="text-xs text-[var(--ink-secondary)]">{statusDef.summary}</p>
+              <div class="space-y-3" data-board-cards={statusDef.value}>
+                {items.map((proj) => (
+                  <ProjectCard project={proj} variant="board" headingLevel="h3" />
+                ))}
+              </div>
+            </section>
+          );
+        })
+      }
+    </div>
+
+    <!-- Empty State -->
+    <div
+      id="projects-empty-state"
+      hidden
+      class="rounded-[var(--radius-md)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-10 text-center space-y-3"
+    >
+      <h2 class="text-xl font-serif-editorial font-semibold">
+        No projects match those exact filters
+      </h2>
+      <p class="text-sm text-[var(--ink-secondary)] max-w-md mx-auto">
+        Try clearing one of the active facet filters or broadening your search keyword.
+      </p>
+      <button
+        type="button"
+        id="empty-state-reset-btn"
+        class="mt-2 inline-flex items-center px-4 py-2 rounded-[var(--radius-sm)] bg-[var(--accent-primary)] text-[var(--ink-on-accent)] text-sm font-medium cursor-pointer"
+      >
+        Reset all filters
+      </button>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  function initProjectDirectory() {
+    const bar = document.querySelector('[data-filter-bar]');
+    const collectionView = document.getElementById('projects-collection-view');
+    const boardView = document.getElementById('projects-board-view');
+    const emptyState = document.getElementById('projects-empty-state');
+    const countEl = document.getElementById('filter-results-count');
+    const resetBtn = document.getElementById(
+      'filter-reset-btn'
+    ) as HTMLButtonElement | null;
+    const emptyResetBtn = document.getElementById('empty-state-reset-btn');
+
+    if (
+      !bar ||
+      !collectionView ||
+      !boardView ||
+      !emptyState ||
+      bar.hasAttribute('data-dir-bound')
+    ) {
+      return;
+    }
+    bar.setAttribute('data-dir-bound', 'true');
+
+    const qInput = document.getElementById('project-filter-q') as HTMLInputElement;
+    const sortSelect = document.getElementById('project-sort') as HTMLSelectElement;
+    const catSelect = document.getElementById('filter-category') as HTMLSelectElement;
+    const typeSelect = document.getElementById('filter-type') as HTMLSelectElement;
+    const statusSelect = document.getElementById('filter-status') as HTMLSelectElement;
+    const tagSelect = document.getElementById('filter-tag') as HTMLSelectElement;
+    const yearSelect = document.getElementById('filter-year') as HTMLSelectElement;
+    const viewBtns = Array.from(
+      bar.querySelectorAll<HTMLButtonElement>('[data-view-btn]')
+    );
+
+    let currentView: 'grid' | 'list' | 'board' = 'grid';
+
+    const readFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      qInput.value = params.get('q') ?? '';
+      catSelect.value = params.get('category') ?? '';
+      typeSelect.value = params.get('type') ?? '';
+      statusSelect.value = params.get('status') ?? '';
+      tagSelect.value = params.get('tag') ?? '';
+      yearSelect.value = params.get('year') ?? '';
+      const sortParam = params.get('sort');
+      if (sortParam && ['updated', 'started', 'status', 'title'].includes(sortParam)) {
+        sortSelect.value = sortParam;
+      } else {
+        sortSelect.value = 'updated';
+      }
+      const viewParam = params.get('view');
+      if (viewParam === 'list' || viewParam === 'board' || viewParam === 'grid') {
+        currentView = viewParam;
+      } else {
+        currentView = 'grid';
+      }
+    };
+
+    const writeToUrl = () => {
+      const params = new URLSearchParams();
+      if (qInput.value.trim()) params.set('q', qInput.value.trim());
+      if (catSelect.value) params.set('category', catSelect.value);
+      if (typeSelect.value) params.set('type', typeSelect.value);
+      if (statusSelect.value) params.set('status', statusSelect.value);
+      if (tagSelect.value) params.set('tag', tagSelect.value);
+      if (yearSelect.value) params.set('year', yearSelect.value);
+      if (sortSelect.value !== 'updated') params.set('sort', sortSelect.value);
+      if (currentView !== 'grid') params.set('view', currentView);
+
+      const qs = params.toString();
+      const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+      window.history.replaceState(null, '', nextUrl);
+    };
+
+    const matchesCard = (card: HTMLElement): boolean => {
+      const q = qInput.value.trim().toLowerCase();
+      const cat = catSelect.value;
+      const type = typeSelect.value;
+      const status = statusSelect.value;
+      const tag = tagSelect.value;
+      const year = yearSelect.value;
+
+      if (cat && card.dataset.category !== cat) return false;
+      if (type && card.dataset.type !== type) return false;
+      if (status && card.dataset.status !== status) return false;
+      if (year && card.dataset.year !== year) return false;
+      if (tag) {
+        const cardTags = (card.dataset.tags ?? '').split(',');
+        if (!cardTags.includes(tag)) return false;
+      }
+      if (q && !(card.dataset.searchText ?? '').includes(q)) return false;
+      return true;
+    };
+
+    const compareCards = (a: HTMLElement, b: HTMLElement): number => {
+      const mode = sortSelect.value;
+      if (mode === 'started') {
+        return Number(b.dataset.started ?? 0) - Number(a.dataset.started ?? 0);
+      }
+      if (mode === 'status') {
+        const rankDiff =
+          Number(a.dataset.statusRank ?? 99) - Number(b.dataset.statusRank ?? 99);
+        if (rankDiff !== 0) return rankDiff;
+        return Number(b.dataset.updated ?? 0) - Number(a.dataset.updated ?? 0);
+      }
+      if (mode === 'title') {
+        return (a.dataset.title ?? '').localeCompare(b.dataset.title ?? '');
+      }
+      return Number(b.dataset.updated ?? 0) - Number(a.dataset.updated ?? 0);
+    };
+
+    const applyFilters = (syncUrl = true) => {
+      const collectionCards = Array.from(
+        collectionView.querySelectorAll<HTMLElement>('[data-project-card]')
+      );
+      const boardCards = Array.from(
+        boardView.querySelectorAll<HTMLElement>('[data-project-card]')
+      );
+
+      // Sort main collection cards
+      collectionCards.sort(compareCards).forEach((card) => {
+        collectionView.appendChild(card);
+      });
+
+      let visibleCount = 0;
+      collectionCards.forEach((card) => {
+        const ok = matchesCard(card);
+        card.hidden = !ok;
+        if (ok) visibleCount += 1;
+      });
+
+      boardCards.forEach((card) => {
+        card.hidden = !matchesCard(card);
+      });
+
+      // Update board column counts
+      boardView.querySelectorAll<HTMLElement>('[data-board-column]').forEach((col) => {
+        const statusKey = col.dataset.boardColumn ?? '';
+        const visibleInCol = Array.from(
+          col.querySelectorAll<HTMLElement>('[data-project-card]')
+        ).filter((c) => !c.hidden).length;
+        const badgeCount = col.querySelector(`[data-board-count="${statusKey}"]`);
+        if (badgeCount) badgeCount.textContent = String(visibleInCol);
+      });
+
+      // Toggle view containers
+      viewBtns.forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.viewBtn === currentView));
+      });
+
+      if (visibleCount === 0) {
+        collectionView.hidden = true;
+        boardView.hidden = true;
+        emptyState.hidden = false;
+      } else {
+        emptyState.hidden = true;
+        if (currentView === 'board') {
+          collectionView.hidden = true;
+          boardView.hidden = false;
+        } else {
+          boardView.hidden = true;
+          collectionView.hidden = false;
+          collectionView.className =
+            currentView === 'list'
+              ? 'flex flex-col gap-3'
+              : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5';
+        }
+      }
+
+      const total = collectionCards.length;
+      if (countEl) {
+        countEl.textContent = `Showing ${visibleCount} of ${total} projects`;
+      }
+
+      const hasActiveFilters = Boolean(
+        qInput.value.trim() ||
+        catSelect.value ||
+        typeSelect.value ||
+        statusSelect.value ||
+        tagSelect.value ||
+        yearSelect.value ||
+        sortSelect.value !== 'updated'
+      );
+      if (resetBtn) resetBtn.hidden = !hasActiveFilters;
+
+      if (syncUrl) writeToUrl();
+    };
+
+    const resetAll = () => {
+      qInput.value = '';
+      catSelect.value = '';
+      typeSelect.value = '';
+      statusSelect.value = '';
+      tagSelect.value = '';
+      yearSelect.value = '';
+      sortSelect.value = 'updated';
+      applyFilters(true);
+    };
+
+    qInput.addEventListener('input', () => applyFilters(true));
+    [sortSelect, catSelect, typeSelect, statusSelect, tagSelect, yearSelect].forEach(
+      (sel) => sel.addEventListener('change', () => applyFilters(true))
+    );
+
+    viewBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.viewBtn;
+        if (mode === 'grid' || mode === 'list' || mode === 'board') {
+          currentView = mode;
+          applyFilters(true);
+        }
+      });
+    });
+
+    resetBtn?.addEventListener('click', resetAll);
+    emptyResetBtn?.addEventListener('click', resetAll);
+    window.addEventListener('popstate', () => {
+      readFromUrl();
+      applyFilters(false);
+    });
+
+    readFromUrl();
+    applyFilters(false);
+  }
+
+  initProjectDirectory();
+  document.addEventListener('astro:after-swap', initProjectDirectory);
+</script>

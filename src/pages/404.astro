@@ -1,0 +1,63 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import Emblem from '@/components/ui/Emblem.astro';
+import { CATEGORIES } from '@/site.config';
+---
+
+<BaseLayout
+  title="Page Not Found (404)"
+  description="The page you requested could not be found on vimalsingh.com."
+  noindex={true}
+  pagefindIgnore={true}
+>
+  <div
+    class="mx-auto max-w-[var(--container-max)] px-4 sm:px-6 lg:px-8 py-20 text-center space-y-8"
+  >
+    <div class="flex justify-center">
+      <Emblem size="md" />
+    </div>
+
+    <div class="space-y-3 max-w-lg mx-auto">
+      <p
+        class="text-xs font-mono-meta uppercase tracking-widest text-[var(--accent-primary)]"
+      >
+        404 · Route Not Found
+      </p>
+      <h1 class="text-[length:var(--text-h1)] font-serif-editorial font-semibold">
+        That page isn’t in the directory
+      </h1>
+      <p class="text-[var(--ink-secondary)]">
+        It may have moved, been archived, or had a typo in the URL. Try searching with <kbd
+          class="px-1.5 py-0.5 text-xs font-mono-meta rounded bg-[var(--bg-subtle)] border border-[var(--border-subtle)]"
+          >⌘K</kbd
+        > or jump straight to a category below.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap justify-center gap-3">
+      <Button href="/" variant="primary">Back to Home</Button>
+      <Button href="/projects/" variant="secondary">Browse All Projects</Button>
+    </div>
+
+    <div class="pt-6 max-w-2xl mx-auto">
+      <p
+        class="text-xs font-mono-meta uppercase tracking-wider text-[var(--ink-muted)] mb-3"
+      >
+        Categories
+      </p>
+      <div class="flex flex-wrap justify-center gap-2">
+        {
+          CATEGORIES.map((cat) => (
+            <a
+              href={`/category/${cat.slug}/`}
+              class="px-3 py-1.5 rounded-[var(--radius-sm)] text-sm bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] no-underline"
+            >
+              {cat.label}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</BaseLayout>

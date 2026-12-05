@@ -1,0 +1,58 @@
+---
+title: "Stillpoint Evening Inquiry"
+slug: "stillpoint-inquiry"
+summary: "Unhurried evening journaling companion offering one reflective question drawn from contemplative traditions."
+category: "spirituality"
+type: "agent"
+status: "live"
+tags:
+  - "journaling"
+  - "mindfulness"
+  - "stoicism"
+  - "vedanta"
+startedDate: 2026-02-28
+updatedDate: 2026-11-15
+featured: false
+isSample: true
+cover:
+  src: "../../assets/covers/cover-spirituality.png"
+  alt: "Quiet compass rose emblem framing a single evening contemplation prompt."
+gallery: []
+links:
+  appUrl: "https://stillpoint.vimalsingh.com"
+  demoUrl: "https://stillpoint.vimalsingh.com/?sample=evening"
+techStack:
+  - "Cloudflare Workers"
+  - "TypeScript"
+  - "Markdown Export"
+capabilities:
+  - "Single-question Socratic reflection (never chatty filler)"
+  - "Cited passages from Upanishads, Stoics, Zen & Christian mystics"
+  - "Private local-only journal export to plain Markdown"
+agentInfo:
+  model: "OpenAI-compatible low-temperature reflection prompt"
+  runsOn: "Cloudflare Workers + Local Browser Storage"
+  tools:
+    - "Verified public-domain passage index"
+    - "Distress safety redirect"
+  humanInTheLoop: "Never claims spiritual authority or consciousness; encourages stepping offline to write on paper."
+  costToUse: "free"
+disclaimerLevel: "spiritual"
+visibility: "public"
+---
+
+## Why I built it
+
+Most digital wellness tools flood you with streaks, badges, and verbose AI pep talks—the exact opposite of quiet evening self-examination.
+
+## What it can do
+
+Share one moment of friction or gratitude from your day in two sentences. Stillpoint pairs a verified public-domain wisdom passage with **one clear question** to sit with, then invites you to close the screen.
+
+## How it works
+
+Retrieves passages strictly from a curated, citation-checked public-domain JSON corpus so quotes are never fabricated, and limits output length to 90 words.
+
+## What I learned
+
+Restraint is everything here: capping the model at one short question made the tool feel respectful rather than intrusive.

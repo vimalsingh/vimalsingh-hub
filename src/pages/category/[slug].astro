@@ -1,0 +1,174 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import CategoryIcon from '@/components/ui/CategoryIcon.astro';
+import Callout from '@/components/ui/Callout.astro';
+import ProjectCard from '@/components/ui/ProjectCard.astro';
+import StatusTimeline from '@/components/ui/StatusTimeline.astro';
+import { CATEGORIES } from '@/site.config';
+import { getProjectsByCategory, getVisibleLabNotes } from '@/utils/content';
+
+export function getStaticPaths() {
+  return CATEGORIES.map((category) => ({
+    params: { slug: category.slug },
+    props: { category },
+  }));
+}
+
+interface Props {
+  category: (typeof CATEGORIES)[number];
+}
+
+const { category } = Astro.props;
+const projects = await getProjectsByCategory(category.slug);
+const allNotes = await getVisibleLabNotes();
+const categoryNotes = allNotes
+  .filter((n) => n.data.category === category.slug)
+  .slice(0, 4);
+
+const projectTitleMap = Object.fromEntries(
+  projects.map((p) => [p.data.slug, p.data.title])
+);
+---
+
+<BaseLayout
+  title={`${category.label} AI Projects`}
+  description={`${category.shortDescription} ${category.intro}`}
+  ogImage={`/og/category/${category.slug}.png`}
+>
+  <div
+    data-category={category.slug}
+    class="mx-auto max-w-[var(--container-max)] px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12"
+  >
+    <!-- Category Hero -->
+    <header class="space-y-5 pb-8 border-b border-[var(--border-subtle)]">
+      <Breadcrumbs
+        items={[{ label: 'Projects', href: '/projects/' }, { label: category.label }]}
+      />
+
+      <div class="flex items-start gap-4">
+        <span
+          class="inline-flex items-center justify-center w-12 h-12 rounded-[var(--radius-md)] bg-[var(--cat-tint)] text-[var(--cat-accent)] border border-[var(--border-subtle)] shrink-0 mt-1"
+        >
+          <CategoryIcon name={category.icon} size={24} />
+        </span>
+        <div class="space-y-2 max-w-[68ch]">
+          <div class="flex flex-wrap items-center gap-3">
+            <h1 class="text-[length:var(--text-h1)] font-serif-editorial font-semibold">
+              {category.label}
+            </h1>
+            <span
+              class="px-2.5 py-0.5 text-xs font-mono-meta rounded-full bg-[var(--bg-subtle)] text-[var(--ink-secondary)] border border-[var(--border-subtle)]"
+            >
+              {projects.length}
+              {projects.length === 1 ? 'project' : 'projects'}
+            </span>
+          </div>
+          <p
+            class="text-[length:var(--text-body-lg)] text-[var(--ink-secondary)] leading-relaxed"
+          >
+            {category.intro}
+          </p>
+        </div>
+      </div>
+
+      {
+        category.defaultDisclaimer !== 'none' && (
+          <div class="max-w-3xl pt-1">
+            <Callout variant={category.defaultDisclaimer} />
+          </div>
+        )
+      }
+    </header>
+
+    <!-- Projects in Category -->
+    <section aria-labelledby="cat-projects-heading" class="space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2
+          id="cat-projects-heading"
+          class="text-[length:var(--text-h2)] font-serif-editorial font-semibold"
+        >
+          Projects in {category.label}
+        </h2>
+        <a
+          href={`/projects/?category=${category.slug}`}
+          class="text-xs font-mono-meta text-[var(--accent-primary)] hover:underline no-underline"
+        >
+          Open in multi-facet filter view →
+        </a>
+      </div>
+
+      {
+        projects.length === 0 ? (
+          <div class="rounded-[var(--radius-md)] border border-dashed border-[var(--border-strong)] p-8 text-center text-[var(--ink-secondary)]">
+            No public projects published in {category.label} yet. Check back soon or
+            explore{' '}
+            <a href="/projects/" class="underline text-[var(--accent-primary)]">
+              all categories
+            </a>
+            .
+          </div>
+        ) : (
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {projects.map((project) => (
+              <ProjectCard project={project} variant="grid" headingLevel="h3" />
+            ))}
+          </div>
+        )
+      }
+    </section>
+
+    <!-- Category Lab Notes -->
+    {
+      categoryNotes.length > 0 && (
+        <section
+          aria-labelledby="cat-notes-heading"
+          class="pt-8 border-t border-[var(--border-subtle)] space-y-6"
+        >
+          <h2
+            id="cat-notes-heading"
+            class="text-[length:var(--text-h2)] font-serif-editorial font-semibold"
+          >
+            Recent {category.label} Lab Notes
+          </h2>
+          <StatusTimeline
+            notes={categoryNotes}
+            showProjectLink={true}
+            projectTitleMap={projectTitleMap}
+          />
+        </section>
+      )
+    }
+
+    <!-- Other Categories Switcher -->
+    <nav
+      aria-label="Other categories"
+      class="pt-8 border-t border-[var(--border-subtle)] space-y-3"
+    >
+      <p class="text-xs font-mono-meta uppercase tracking-wider text-[var(--ink-muted)]">
+        Browse other domains
+      </p>
+      <div class="flex flex-wrap gap-2">
+        {
+          CATEGORIES.map((other) => {
+            const current = other.slug === category.slug;
+            return (
+              <a
+                href={`/category/${other.slug}/`}
+                aria-current={current ? 'page' : undefined}
+                class:list={[
+                  'px-3 py-1.5 rounded-[var(--radius-sm)] text-sm font-medium border transition-colors no-underline',
+                  current
+                    ? 'bg-[var(--accent-primary)] text-[var(--ink-on-accent)] border-transparent'
+                    : 'bg-[var(--bg-surface)] text-[var(--ink-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]',
+                ]}
+              >
+                {other.label}
+              </a>
+            );
+          })
+        }
+      </div>
+    </nav>
+  </div>
+</BaseLayout>

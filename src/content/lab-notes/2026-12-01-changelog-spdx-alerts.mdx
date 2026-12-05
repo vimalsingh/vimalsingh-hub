@@ -1,0 +1,20 @@
+---
+title: "Changelog Diff Digest: wired SPDX license-shift alerts into early prototype"
+slug: "2026-12-01-changelog-spdx-alerts"
+date: 2026-12-01
+summary: "Started building the deterministic lockfile scanner that flags silent MIT-to-copyleft or source-available license changes."
+projectSlug: "changelog-diff-digest"
+category: "tech"
+kind: "milestone"
+tags:
+  - "open-source"
+  - "licenses"
+  - "devtools"
+isSample: true
+visibility: "public"
+---
+
+Long-lived personal software stays independent only when its dependency tree stays permissively licensed.
+
+- Implemented the first pass of SPDX diffing across `package-lock.json` upgrades.
+- Next milestone: pairing major semver jumps with release-note breaking-change extraction.

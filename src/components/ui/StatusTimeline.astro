@@ -1,0 +1,82 @@
+---
+import { formatShortDate, formatIsoDate } from '@/utils/dates';
+import Badge from './Badge.astro';
+import type { LabNoteEntry } from '@/utils/content';
+
+interface Props {
+  notes: LabNoteEntry[];
+  showProjectLink?: boolean;
+  projectTitleMap?: Record<string, string>;
+  emptyMessage?: string;
+  class?: string;
+}
+
+const {
+  notes,
+  showProjectLink = false,
+  projectTitleMap = {},
+  emptyMessage = 'No lab notes logged for this project yet.',
+  class: className = '',
+} = Astro.props;
+
+const kindLabels: Record<LabNoteEntry['data']['kind'], string> = {
+  launch: 'Launch',
+  milestone: 'Milestone',
+  iteration: 'Iteration',
+  architecture: 'Architecture',
+  note: 'Lab note',
+};
+---
+
+{
+  notes.length === 0 ? (
+    <p class="text-sm text-[var(--ink-secondary)] italic py-2">{emptyMessage}</p>
+  ) : (
+    <ol
+      class:list={[
+        'relative border-l border-[var(--border-strong)] ml-2.5 space-y-6',
+        className,
+      ]}
+    >
+      {notes.map((note) => {
+        const projSlug = note.data.projectSlug;
+        const projTitle = projSlug ? (projectTitleMap[projSlug] ?? projSlug) : null;
+        return (
+          <li class="pl-6 relative">
+            <span
+              class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-[var(--accent-primary)] ring-4 ring-[var(--bg-canvas)]"
+              aria-hidden="true"
+            />
+            <div class="flex flex-wrap items-center gap-2 text-xs font-mono-meta text-[var(--ink-secondary)]">
+              <time datetime={formatIsoDate(note.data.date)}>
+                {formatShortDate(note.data.date)}
+              </time>
+              <span aria-hidden="true">·</span>
+              <Badge kind="neutral" label={kindLabels[note.data.kind]} />
+              {note.data.isSample && <Badge kind="sample" />}
+              {showProjectLink && projSlug && (
+                <a
+                  href={`/projects/${projSlug}/`}
+                  class="text-[var(--accent-primary)] hover:underline font-medium"
+                >
+                  {projTitle}
+                </a>
+              )}
+            </div>
+            <h3 class="mt-1.5 text-base sm:text-lg font-serif-editorial font-semibold text-[var(--ink-primary)]">
+              <a
+                href={`/lab-notes/#${note.data.slug}`}
+                class="hover:text-[var(--accent-primary)] transition-colors no-underline"
+              >
+                {note.data.title}
+              </a>
+            </h3>
+            <p class="mt-1 text-sm text-[var(--ink-secondary)] leading-relaxed max-w-[65ch]">
+              {note.data.summary}
+            </p>
+          </li>
+        );
+      })}
+    </ol>
+  )
+}

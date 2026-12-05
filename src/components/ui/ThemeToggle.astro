@@ -1,0 +1,130 @@
+---
+import { SunMedium, Moon, Monitor } from '@lucide/astro';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+---
+
+<div
+  data-theme-switcher
+  role="group"
+  aria-label="Color theme"
+  class:list={[
+    'inline-flex items-center p-0.5 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-subtle)]',
+    className,
+  ]}
+>
+  <button
+    type="button"
+    data-theme-choice="light"
+    aria-label="Light theme"
+    aria-pressed="false"
+    title="Light theme"
+    class="theme-btn p-1.5 rounded-full text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors cursor-pointer"
+  >
+    <SunMedium size={15} stroke-width={2} aria-hidden="true" />
+  </button>
+  <button
+    type="button"
+    data-theme-choice="system"
+    aria-label="System theme"
+    aria-pressed="false"
+    title="Match system theme"
+    class="theme-btn p-1.5 rounded-full text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors cursor-pointer"
+  >
+    <Monitor size={15} stroke-width={2} aria-hidden="true" />
+  </button>
+  <button
+    type="button"
+    data-theme-choice="dark"
+    aria-label="Dark theme"
+    aria-pressed="false"
+    title="Dark theme"
+    class="theme-btn p-1.5 rounded-full text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors cursor-pointer"
+  >
+    <Moon size={15} stroke-width={2} aria-hidden="true" />
+  </button>
+</div>
+
+<style>
+  .theme-btn[aria-pressed='true'] {
+    background-color: var(--bg-surface);
+    color: var(--accent-primary);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+</style>
+
+<script>
+  function setupThemeSwitchers() {
+    const STORAGE_KEY = 'vimal-hub-theme';
+
+    const getStoredChoice = (): 'light' | 'dark' | 'system' => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw === 'light' || raw === 'dark' || raw === 'system') return raw;
+      } catch {
+        // Ignore storage errors in strict privacy browsers
+      }
+      return 'system';
+    };
+
+    const resolveEffectiveTheme = (choice: 'light' | 'dark' | 'system') => {
+      if (choice === 'light' || choice === 'dark') return choice;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    };
+
+    const applyTheme = (choice: 'light' | 'dark' | 'system', persist = false) => {
+      const effective = resolveEffectiveTheme(choice);
+      document.documentElement.setAttribute('data-theme', effective);
+      document.documentElement.setAttribute('data-theme-choice', choice);
+
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.setAttribute('content', effective === 'dark' ? '#151311' : '#faf7f2');
+      }
+
+      if (persist) {
+        try {
+          localStorage.setItem(STORAGE_KEY, choice);
+        } catch {
+          // Ignore storage errors
+        }
+      }
+
+      document
+        .querySelectorAll<HTMLButtonElement>('button[data-theme-choice]')
+        .forEach((btn) => {
+          const btnChoice = btn.getAttribute('data-theme-choice');
+          btn.setAttribute('aria-pressed', String(btnChoice === choice));
+        });
+    };
+
+    applyTheme(getStoredChoice(), false);
+
+    document.querySelectorAll('[data-theme-switcher]').forEach((group) => {
+      if (group.hasAttribute('data-bound')) return;
+      group.setAttribute('data-bound', 'true');
+
+      group.querySelectorAll<HTMLButtonElement>('[data-theme-choice]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.getAttribute('data-theme-choice') as
+            'light' | 'dark' | 'system';
+          applyTheme(next, true);
+        });
+      });
+    });
+
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    media.onchange = () => {
+      if (getStoredChoice() === 'system') {
+        applyTheme('system', false);
+      }
+    };
+  }
+
+  setupThemeSwitchers();
+  document.addEventListener('astro:after-swap', setupThemeSwitchers);
+</script>

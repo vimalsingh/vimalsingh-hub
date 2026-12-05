@@ -1,0 +1,189 @@
+---
+import { ArrowUpRight, ArrowRight, ShieldAlert } from '@lucide/astro';
+import Badge from './Badge.astro';
+import Tag from './Tag.astro';
+import CategoryIcon from './CategoryIcon.astro';
+import { getCategoryBySlug, getStatusMeta, DISCLAIMERS } from '@/site.config';
+import { formatShortDate, formatIsoDate, getUtcYear } from '@/utils/dates';
+import type { ProjectEntry } from '@/utils/content';
+
+interface Props {
+  project: ProjectEntry;
+  variant?: 'grid' | 'list' | 'board';
+  headingLevel?: 'h2' | 'h3' | 'h4';
+  class?: string;
+}
+
+const {
+  project,
+  variant = 'grid',
+  headingLevel: Heading = 'h3',
+  class: className = '',
+} = Astro.props;
+
+const { data } = project;
+const category = getCategoryBySlug(data.category);
+const statusMeta = getStatusMeta(data.status);
+
+const showHonestAiNotice =
+  data.disclaimerLevel === 'health' ||
+  data.disclaimerLevel === 'finance' ||
+  data.disclaimerLevel === 'spiritual';
+
+const disclaimerText = showHonestAiNotice
+  ? DISCLAIMERS[data.disclaimerLevel as 'health' | 'finance' | 'spiritual'].short
+  : null;
+
+const searchText = [
+  data.title,
+  data.summary,
+  category?.label ?? data.category,
+  data.type,
+  data.status,
+  ...data.tags,
+  ...data.capabilities,
+  ...data.techStack,
+]
+  .join(' ')
+  .toLowerCase();
+---
+
+<article
+  data-project-card
+  data-slug={data.slug}
+  data-category={data.category}
+  data-type={data.type}
+  data-status={data.status}
+  data-status-rank={String(statusMeta.order)}
+  data-tags={data.tags.join(',')}
+  data-year={String(getUtcYear(data.updatedDate))}
+  data-updated={String(data.updatedDate.getTime())}
+  data-started={String(data.startedDate.getTime())}
+  data-title={data.title.toLowerCase()}
+  data-search-text={searchText}
+  class:list={[
+    'project-card group relative flex flex-col justify-between bg-[var(--bg-surface)] border border-[var(--border-subtle)] border-l-[3px] border-l-[var(--cat-accent)] rounded-[var(--radius-md)] shadow-[var(--shadow-card)] card-lift',
+    variant === 'list'
+      ? 'p-4 sm:px-6 sm:py-4'
+      : variant === 'board'
+        ? 'p-4'
+        : 'p-5 sm:p-6',
+    className,
+  ]}
+>
+  <div class="space-y-3">
+    <!-- Meta header row -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        {
+          category && (
+            <a
+              href={`/category/${category.slug}/`}
+              class="inline-flex items-center gap-1.5 text-xs font-mono-meta font-medium text-[var(--cat-accent)] hover:underline no-underline"
+            >
+              <CategoryIcon name={category.icon} size={14} />
+              <span>{category.label}</span>
+            </a>
+          )
+        }
+        <span class="text-[var(--border-strong)] text-xs" aria-hidden="true">·</span>
+        <Badge kind="type" projectType={data.type} />
+        {data.isSample && <Badge kind="sample" />}
+        {data.visibility === 'draft' && <Badge kind="draft" />}
+      </div>
+
+      <Badge kind="status" status={data.status} />
+    </div>
+
+    <!-- Title & summary -->
+    <div>
+      <Heading
+        class="text-lg sm:text-xl font-serif-editorial font-semibold text-[var(--ink-primary)] leading-snug"
+      >
+        <a
+          href={`/projects/${data.slug}/`}
+          class="hover:text-[var(--accent-primary)] transition-colors no-underline"
+        >
+          {data.title}
+        </a>
+      </Heading>
+      <p class="mt-1.5 text-sm text-[var(--ink-secondary)] leading-relaxed">
+        {data.summary}
+      </p>
+    </div>
+
+    <!-- Capabilities preview (grid view) -->
+    {
+      variant === 'grid' && data.capabilities.length > 0 && (
+        <ul class="flex flex-wrap gap-1.5 pt-0.5" aria-label="Key capabilities">
+          {data.capabilities.slice(0, 3).map((cap) => (
+            <li class="text-xs px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--ink-secondary)] border border-[var(--border-subtle)]">
+              {cap}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    <!-- Tags row (compact) -->
+    {
+      variant !== 'board' && (
+        <div class="flex flex-wrap gap-1.5">
+          {data.tags.slice(0, 3).map((tag) => (
+            <Tag label={tag} href={`/projects/?tag=${encodeURIComponent(tag)}`} />
+          ))}
+        </div>
+      )
+    }
+
+    <!-- Honest-AI short disclaimer on Health, Finance & Spiritual cards -->
+    {
+      showHonestAiNotice && disclaimerText && (
+        <p class="flex items-start gap-1.5 text-xs text-[var(--ink-secondary)] bg-[var(--bg-subtle)] px-2.5 py-2 rounded-[var(--radius-sm)] border border-[var(--border-subtle)]">
+          <ShieldAlert
+            size={14}
+            class="shrink-0 mt-0.5 text-[var(--accent-primary)]"
+            aria-hidden="true"
+          />
+          <span>{disclaimerText}</span>
+        </p>
+      )
+    }
+  </div>
+
+  <!-- Card Footer -->
+  <div
+    class="mt-5 pt-3.5 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3 text-xs font-mono-meta"
+  >
+    <span class="text-[var(--ink-muted)]">
+      Updated{' '}
+      <time datetime={formatIsoDate(data.updatedDate)}>
+        {formatShortDate(data.updatedDate)}
+      </time>
+    </span>
+
+    <div class="flex items-center gap-3">
+      {
+        data.links.appUrl && (
+          <a
+            href={data.links.appUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 font-medium text-[var(--accent-primary)] hover:text-[var(--accent-hover)] no-underline"
+          >
+            <span>Open agent</span>
+            <ArrowUpRight size={13} aria-hidden="true" />
+            <span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        )
+      }
+      <a
+        href={`/projects/${data.slug}/`}
+        class="inline-flex items-center gap-1 font-medium text-[var(--ink-primary)] hover:text-[var(--accent-primary)] no-underline"
+      >
+        <span>Details</span>
+        <ArrowRight size={13} aria-hidden="true" />
+      </a>
+    </div>
+  </div>
+</article>

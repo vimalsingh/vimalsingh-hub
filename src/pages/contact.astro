@@ -1,0 +1,130 @@
+---
+import { Mail, Copy, Check } from '@lucide/astro';
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import Card from '@/components/ui/Card.astro';
+import Button from '@/components/ui/Button.astro';
+import { SITE_CONFIG } from '@/site.config';
+
+const mailtoHref = `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent('Hello from vimalsingh.com')}`;
+---
+
+<BaseLayout
+  title="Contact"
+  description={`Get in touch with ${SITE_CONFIG.name} via direct email—no third-party contact forms or trackers.`}
+>
+  <div
+    class="mx-auto max-w-[var(--container-max)] px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10"
+  >
+    <div class="space-y-3 max-w-[62ch]">
+      <Breadcrumbs items={[{ label: 'Contact' }]} />
+      <h1 class="text-[length:var(--text-h1)] font-serif-editorial font-semibold">
+        Get in Touch
+      </h1>
+      <p class="text-[var(--ink-secondary)] leading-relaxed">
+        Feedback on a project, an edge case you ran into, or a thoughtful idea for an
+        everyday AI tool? Send a direct note—this page intentionally skips third-party
+        form backends so your message goes straight to email with zero tracking scripts.
+      </p>
+    </div>
+
+    <div class="max-w-xl">
+      <Card padding="lg" class="space-y-5">
+        <div class="flex items-center gap-3">
+          <span
+            class="inline-flex items-center justify-center w-10 h-10 rounded-[var(--radius-sm)] bg-[var(--accent-tint)] text-[var(--accent-primary)]"
+          >
+            <Mail size={20} aria-hidden="true" />
+          </span>
+          <div>
+            <p
+              class="text-xs font-mono-meta uppercase tracking-wider text-[var(--ink-muted)]"
+            >
+              Direct Email
+            </p>
+            <p class="font-mono-meta text-base font-medium text-[var(--ink-primary)]">
+              {SITE_CONFIG.email}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <Button href={mailtoHref} variant="primary" size="md">
+            Open in email client
+          </Button>
+          <button
+            type="button"
+            id="copy-email-btn"
+            data-email={SITE_CONFIG.email}
+            class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-[var(--radius-sm)] bg-[var(--bg-subtle)] text-[var(--ink-primary)] border border-[var(--border-strong)] hover:border-[var(--ink-primary)] cursor-pointer transition-colors"
+          >
+            <Copy size={15} data-copy-icon aria-hidden="true" />
+            <Check
+              size={15}
+              data-copied-icon
+              class="hidden text-[var(--status-live-fg)]"
+              aria-hidden="true"
+            />
+            <span data-copy-label>Copy address</span>
+          </button>
+        </div>
+
+        {
+          SITE_CONFIG.socials.length > 0 && (
+            <div class="pt-4 border-t border-[var(--border-subtle)] space-y-2">
+              <p class="text-xs font-mono-meta uppercase tracking-wider text-[var(--ink-muted)]">
+                Elsewhere
+              </p>
+              <ul class="flex flex-wrap gap-3 text-sm">
+                {SITE_CONFIG.socials.map((soc) => (
+                  <li>
+                    <a
+                      href={soc.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-[var(--accent-primary)] hover:underline"
+                    >
+                      {soc.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </Card>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  function initCopyEmail() {
+    const btn = document.getElementById('copy-email-btn');
+    if (!btn || btn.hasAttribute('data-bound')) return;
+    btn.setAttribute('data-bound', 'true');
+
+    btn.addEventListener('click', async () => {
+      const email = btn.getAttribute('data-email') ?? '';
+      const label = btn.querySelector('[data-copy-label]');
+      const copyIcon = btn.querySelector('[data-copy-icon]');
+      const copiedIcon = btn.querySelector('[data-copied-icon]');
+
+      try {
+        await navigator.clipboard.writeText(email);
+        if (label) label.textContent = 'Copied!';
+        copyIcon?.classList.add('hidden');
+        copiedIcon?.classList.remove('hidden');
+        setTimeout(() => {
+          if (label) label.textContent = 'Copy address';
+          copyIcon?.classList.remove('hidden');
+          copiedIcon?.classList.add('hidden');
+        }, 2200);
+      } catch {
+        // Fallback if clipboard permission denied
+      }
+    });
+  }
+
+  initCopyEmail();
+  document.addEventListener('astro:after-swap', initCopyEmail);
+</script>

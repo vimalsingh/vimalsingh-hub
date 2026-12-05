@@ -1,0 +1,20 @@
+---
+title: "Runway Lens now runs CSV sanitization inside an isolated Web Worker"
+slug: "2026-11-24-runway-web-worker-isolation"
+date: 2026-11-24
+summary: "Moved multi-year statement parsing and account-number scrubbing off the main thread for instant 60fps scenario sliders."
+projectSlug: "runway-ledger"
+category: "finance"
+kind: "architecture"
+tags:
+  - "privacy"
+  - "web-workers"
+  - "performance"
+isSample: true
+visibility: "public"
+---
+
+Parsing 36 months of household card transactions (~4,200 rows) used to block the UI thread for ~190ms on mid-range phones.
+
+- Moved CSV parsing, regex card/account number stripping, and recurring-interval detection into a dedicated browser Web Worker.
+- Verified via Content-Security-Policy `connect-src 'self'` in default mode that zero bytes leave the browser during local CSV analysis.

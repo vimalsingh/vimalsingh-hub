@@ -1,0 +1,296 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import Emblem from '@/components/ui/Emblem.astro';
+import Button from '@/components/ui/Button.astro';
+import Badge from '@/components/ui/Badge.astro';
+import Card from '@/components/ui/Card.astro';
+import CategoryCard from '@/components/ui/CategoryCard.astro';
+import Tag from '@/components/ui/Tag.astro';
+import Callout from '@/components/ui/Callout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import ThemeToggle from '@/components/ui/ThemeToggle.astro';
+import StatsBand from '@/components/ui/StatsBand.astro';
+import StatusTimeline from '@/components/ui/StatusTimeline.astro';
+import ProjectCard from '@/components/ui/ProjectCard.astro';
+import FeaturedCard from '@/components/ui/FeaturedCard.astro';
+import FilterBar from '@/components/ui/FilterBar.astro';
+import { CATEGORIES, PROJECT_STATUSES, PROJECT_TYPES } from '@/site.config';
+import { getVisibleProjects, getVisibleLabNotes } from '@/utils/content';
+
+const projects = await getVisibleProjects();
+const labNotes = await getVisibleLabNotes();
+const sampleProject = projects[0];
+
+const coreSwatches = [
+  { name: 'Canvas Paper / Charcoal', varName: '--bg-canvas' },
+  { name: 'Card Surface', varName: '--bg-surface' },
+  { name: 'Subtle Inset', varName: '--bg-subtle' },
+  { name: 'Primary Ink', varName: '--ink-primary' },
+  { name: 'Secondary Ink', varName: '--ink-secondary' },
+  { name: 'Muted Ink', varName: '--ink-muted' },
+  { name: 'Primary Terracotta', varName: '--accent-primary' },
+  { name: 'Terracotta Tint', varName: '--accent-tint' },
+  { name: 'Hairline Border', varName: '--border-subtle' },
+  { name: 'Interactive Border', varName: '--border-strong' },
+];
+---
+
+<BaseLayout
+  title="Living Styleguide & Design Tokens"
+  description="Hidden design-system reference showing tokens, typography, and all 14 UI components in light and dark themes."
+  noindex={true}
+  pagefindIgnore={true}
+>
+  <div class="mx-auto max-w-[var(--container-max)] px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+    <!-- Header -->
+    <div
+      class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-8 border-b border-[var(--border-subtle)]"
+    >
+      <div class="space-y-3">
+        <Breadcrumbs items={[{ label: 'Styleguide' }]} />
+        <div class="flex items-center gap-3">
+          <Badge kind="draft" label="Hidden route · noindex" />
+          <span class="text-xs font-mono-meta text-[var(--ink-muted)]">
+            Palette: Terracotta &amp; Ink
+          </span>
+        </div>
+        <h1 class="text-[length:var(--text-h1)] font-serif-editorial font-semibold">
+          Design System &amp; Token Reference
+        </h1>
+        <p class="text-[var(--ink-secondary)] max-w-[65ch]">
+          Use the theme switcher on the right to inspect every token, type scale step,
+          Honest-AI callout, and component across Light and Dark modes.
+        </p>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <span class="text-xs font-mono-meta text-[var(--ink-secondary)]"
+          >Switch theme:</span
+        >
+        <ThemeToggle />
+      </div>
+    </div>
+
+    <!-- 1. Color Tokens -->
+    <section class="space-y-6">
+      <h2 class="text-[length:var(--text-h2)] font-serif-editorial font-semibold">
+        1. Core Surface &amp; Ink Tokens
+      </h2>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+        {
+          coreSwatches.map((swatch) => (
+            <div class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-2">
+              <div
+                class="h-14 rounded-[var(--radius-sm)] border border-[var(--border-strong)]"
+                style={`background: var(${swatch.varName});`}
+              />
+              <p class="text-xs font-medium text-[var(--ink-primary)]">{swatch.name}</p>
+              <code class="block text-[11px] font-mono-meta text-[var(--ink-muted)]">
+                {swatch.varName}
+              </code>
+            </div>
+          ))
+        }
+      </div>
+
+      <h3 class="text-[length:var(--text-h3)] font-serif-editorial font-semibold pt-4">
+        Category Accent Tokens (8 Domains)
+      </h3>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        {
+          CATEGORIES.map((cat) => (
+            <div
+              data-category={cat.slug}
+              class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] border-l-[4px] border-l-[var(--cat-accent)] bg-[var(--bg-surface)] p-3.5 space-y-1.5"
+            >
+              <div class="flex items-center justify-between">
+                <span class="font-serif-editorial font-semibold text-[var(--cat-accent)]">
+                  {cat.label}
+                </span>
+                <span
+                  class="w-5 h-5 rounded-full border border-[var(--border-subtle)]"
+                  style="background: var(--cat-tint);"
+                />
+              </div>
+              <code class="block text-[11px] font-mono-meta text-[var(--ink-muted)]">
+                --cat-{cat.slug}
+              </code>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- 2. Typography -->
+    <section class="space-y-6">
+      <h2 class="text-[length:var(--text-h2)] font-serif-editorial font-semibold">
+        2. Self-Hosted Variable Typography
+      </h2>
+      <Card padding="lg" class="space-y-6">
+        <div>
+          <p class="text-xs font-mono-meta text-[var(--ink-muted)] mb-1">
+            Display · Fraunces Variable (--text-display)
+          </p>
+          <p
+            class="text-[length:var(--text-display)] font-serif-editorial font-semibold leading-[1.08]"
+          >
+            Product mind, <em>builder’s hands</em>
+          </p>
+        </div>
+        <div>
+          <p class="text-xs font-mono-meta text-[var(--ink-muted)] mb-1">
+            Heading 1 · Fraunces Variable (--text-h1)
+          </p>
+          <p
+            class="text-[length:var(--text-h1)] font-serif-editorial font-semibold leading-[1.15]"
+          >
+            Thoughtful AI Agents Built for Everyday Usefulness
+          </p>
+        </div>
+        <div>
+          <p class="text-xs font-mono-meta text-[var(--ink-muted)] mb-1">
+            Body · DM Sans Variable (--text-body · 65ch measure · 1.62 line-height)
+          </p>
+          <p
+            class="text-[length:var(--text-body)] text-[var(--ink-secondary)] max-w-[65ch]"
+          >
+            Every project in this hub lives as its own independent application while
+            sharing a calm, transparent standard here: clear problem statements, honest
+            capability boundaries, and human-in-the-loop guardrails.
+          </p>
+        </div>
+        <div>
+          <p class="text-xs font-mono-meta text-[var(--ink-muted)] mb-1">
+            Monospace · JetBrains Mono Variable (tabular numerals &amp; metadata)
+          </p>
+          <p class="text-sm font-mono-meta text-[var(--ink-primary)]">
+            2026-12-04 · status: live · latency: 42ms · #agentic-workflow
+          </p>
+        </div>
+      </Card>
+    </section>
+
+    <!-- 3. Buttons, Badges, Tags & Emblem -->
+    <section class="space-y-6">
+      <h2 class="text-[length:var(--text-h2)] font-serif-editorial font-semibold">
+        3. Primitives: Emblem, Buttons, Badges &amp; Tags
+      </h2>
+      <Card padding="lg" class="space-y-8">
+        <div class="flex flex-wrap items-center gap-8">
+          <Emblem size="lg" />
+          <Emblem size="md" />
+          <Emblem size="sm" />
+        </div>
+
+        <div class="space-y-2">
+          <p
+            class="text-xs font-mono-meta uppercase tracking-wider text-[var(--ink-muted)]"
+          >
+            Buttons
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <Button variant="primary">Primary Action</Button>
+            <Button variant="secondary">Secondary Action</Button>
+            <Button variant="outline">Outline Action</Button>
+            <Button variant="ghost">Ghost Action</Button>
+            <Button
+              href="https://travel.vimalsingh.com"
+              external={true}
+              showNewTabHint={true}
+            >
+              Open External Agent
+            </Button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <p
+            class="text-xs font-mono-meta uppercase tracking-wider text-[var(--ink-muted)]"
+          >
+            Lifecycle Status Badges
+          </p>
+          <div class="flex flex-wrap items-center gap-2">
+            {PROJECT_STATUSES.map((s) => <Badge kind="status" status={s.value} />)}
+            <Badge kind="sample" />
+            <Badge kind="draft" />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <p
+            class="text-xs font-mono-meta uppercase tracking-wider text-[var(--ink-muted)]"
+          >
+            Project Type Badges &amp; Tags
+          </p>
+          <div class="flex flex-wrap items-center gap-2">
+            {PROJECT_TYPES.map((t) => <Badge kind="type" projectType={t.value} />)}
+            <Tag label="cloudflare-workers" href="/projects/" />
+            <Tag label="human-in-the-loop" active={true} />
+          </div>
+        </div>
+      </Card>
+    </section>
+
+    <!-- 4. Honest-AI Callouts -->
+    <section class="space-y-4">
+      <h2 class="text-[length:var(--text-h2)] font-serif-editorial font-semibold">
+        4. Honest-AI Domain Callouts
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Callout variant="health" />
+        <Callout variant="finance" />
+        <Callout variant="spiritual" />
+        <Callout variant="general" />
+      </div>
+    </section>
+
+    <!-- 5. StatsBand, FilterBar & Cards -->
+    <section class="space-y-8">
+      <h2 class="text-[length:var(--text-h2)] font-serif-editorial font-semibold">
+        5. Composite Components
+      </h2>
+
+      <StatsBand total={18} live={9} building={4} comingSoon={3} categoriesCount={8} />
+
+      <FilterBar
+        tags={['agents', 'local-first', 'planning']}
+        years={[2026, 2025]}
+        totalCount={18}
+      />
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {
+          CATEGORIES.slice(0, 4).map((cat, idx) => (
+            <CategoryCard
+              category={cat}
+              count={2 + (idx % 2)}
+              liveCount={1 + (idx % 2)}
+            />
+          ))
+        }
+      </div>
+
+      {
+        sampleProject && (
+          <div class="space-y-6">
+            <FeaturedCard project={sampleProject} />
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <ProjectCard project={sampleProject} variant="grid" />
+              <ProjectCard project={sampleProject} variant="list" />
+            </div>
+          </div>
+        )
+      }
+
+      {
+        labNotes.length > 0 && (
+          <Card padding="lg">
+            <h3 class="text-lg font-serif-editorial font-semibold mb-4">
+              StatusTimeline
+            </h3>
+            <StatusTimeline notes={labNotes.slice(0, 3)} showProjectLink={true} />
+          </Card>
+        )
+      }
+    </section>
+  </div>
+</BaseLayout>

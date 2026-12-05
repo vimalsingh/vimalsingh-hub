@@ -1,0 +1,5 @@
+# Cloudflare Pages / Workers Static Assets Redirects
+# Add legacy path redirects below as needed (source destination status):
+/feed /rss.xml 301
+/rss /rss.xml 301
+/notes /lab-notes/ 301

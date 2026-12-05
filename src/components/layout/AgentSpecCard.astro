@@ -1,0 +1,138 @@
+---
+import { Cpu, Server, Wrench, UserCheck, Coins } from '@lucide/astro';
+import Badge from '@/components/ui/Badge.astro';
+import Tag from '@/components/ui/Tag.astro';
+import { COST_MODELS, type CostToUse } from '@/site.config';
+import { formatShortDate, formatIsoDate } from '@/utils/dates';
+
+interface Props {
+  agentInfo: {
+    model: string;
+    runsOn: string;
+    tools: string[];
+    humanInTheLoop: string;
+    costToUse: CostToUse;
+  };
+  techStack: string[];
+  startedDate: Date;
+  updatedDate: Date;
+}
+
+const { agentInfo, techStack, startedDate, updatedDate } = Astro.props;
+---
+
+<aside
+  aria-label="Agent architecture and specifications"
+  class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-card)] space-y-5"
+>
+  <div
+    class="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]"
+  >
+    <h2
+      class="text-sm font-mono-meta uppercase tracking-wider font-semibold text-[var(--ink-primary)]"
+    >
+      Agent Spec Sheet
+    </h2>
+    <Badge kind="cost" cost={agentInfo.costToUse} />
+  </div>
+
+  <dl class="space-y-4 text-sm">
+    <div>
+      <dt
+        class="flex items-center gap-1.5 text-xs font-mono-meta text-[var(--ink-muted)] uppercase tracking-wider"
+      >
+        <Cpu size={14} aria-hidden="true" />
+        <span>Model / Interface</span>
+      </dt>
+      <dd class="mt-1 text-[var(--ink-primary)] font-medium">
+        {agentInfo.model}
+      </dd>
+    </div>
+
+    <div>
+      <dt
+        class="flex items-center gap-1.5 text-xs font-mono-meta text-[var(--ink-muted)] uppercase tracking-wider"
+      >
+        <Server size={14} aria-hidden="true" />
+        <span>Runs On</span>
+      </dt>
+      <dd class="mt-1 text-[var(--ink-primary)]">
+        {agentInfo.runsOn}
+      </dd>
+    </div>
+
+    <div>
+      <dt
+        class="flex items-center gap-1.5 text-xs font-mono-meta text-[var(--ink-muted)] uppercase tracking-wider"
+      >
+        <Coins size={14} aria-hidden="true" />
+        <span>Access & Cost</span>
+      </dt>
+      <dd class="mt-1 text-[var(--ink-primary)]">
+        {COST_MODELS[agentInfo.costToUse].label}
+      </dd>
+    </div>
+
+    <div>
+      <dt
+        class="flex items-center gap-1.5 text-xs font-mono-meta text-[var(--ink-muted)] uppercase tracking-wider"
+      >
+        <UserCheck size={14} aria-hidden="true" />
+        <span>Human-in-the-Loop Guardrail</span>
+      </dt>
+      <dd class="mt-1 text-[var(--ink-secondary)] leading-relaxed">
+        {agentInfo.humanInTheLoop}
+      </dd>
+    </div>
+
+    {
+      agentInfo.tools.length > 0 && (
+        <div>
+          <dt class="flex items-center gap-1.5 text-xs font-mono-meta text-[var(--ink-muted)] uppercase tracking-wider">
+            <Wrench size={14} aria-hidden="true" />
+            <span>Tools & Integrations</span>
+          </dt>
+          <dd class="mt-1.5 flex flex-wrap gap-1.5">
+            {agentInfo.tools.map((tool) => (
+              <span class="px-2 py-0.5 text-xs rounded bg-[var(--bg-subtle)] text-[var(--ink-secondary)] border border-[var(--border-subtle)]">
+                {tool}
+              </span>
+            ))}
+          </dd>
+        </div>
+      )
+    }
+
+    <div class="pt-3 border-t border-[var(--border-subtle)]">
+      <dt
+        class="text-xs font-mono-meta text-[var(--ink-muted)] uppercase tracking-wider mb-2"
+      >
+        Tech Stack
+      </dt>
+      <dd class="flex flex-wrap gap-1.5">
+        {techStack.map((tech) => <Tag label={tech} />)}
+      </dd>
+    </div>
+  </dl>
+
+  <dl
+    class="pt-3 border-t border-[var(--border-subtle)] grid grid-cols-2 gap-2 text-xs font-mono-meta text-[var(--ink-muted)]"
+  >
+    <div>
+      <dt class="block">Started</dt>
+      <dd>
+        <time datetime={formatIsoDate(startedDate)} class="text-[var(--ink-primary)]">
+          {formatShortDate(startedDate)}
+        </time>
+      </dd>
+    </div>
+    <div>
+      <dt class="block">Last updated</dt>
+      <dd>
+        <time datetime={formatIsoDate(updatedDate)} class="text-[var(--ink-primary)]">
+          {formatShortDate(updatedDate)}
+        </time>
+      </dd>
+    </div>
+  </dl>
+</aside>

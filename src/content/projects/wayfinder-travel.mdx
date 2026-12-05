@@ -1,0 +1,70 @@
+---
+title: "Wayfinder Travel Studio"
+slug: "wayfinder-travel"
+summary: "Paced multi-day trip planner that groups stops by walkable neighborhood, transit buffers, and family energy levels."
+category: "everyday-life"
+type: "agent"
+status: "live"
+tags:
+  - "travel"
+  - "itinerary"
+  - "local-first"
+  - "family-planning"
+startedDate: 2026-02-14
+updatedDate: 2026-11-28
+featured: true
+isSample: true
+cover:
+  src: "../../assets/covers/cover-trip-weaver.png"
+  alt: "Editorial travel itinerary card showing neighborhood clusters and realistic transit buffers."
+gallery:
+  - src: "../../assets/covers/gallery-preview-1.png"
+    alt: "Preview of Wayfinder Travel Studio structured itinerary workspace and transit buffer checks."
+    caption: "Neighborhood-clustered schedule view with explicit transit and rest buffers."
+  - src: "../../assets/covers/gallery-preview-2.png"
+    alt: "Preview of Wayfinder Travel Studio transparent assumptions log and human approval checkpoint."
+    caption: "Human-in-the-loop review panel showing active guardrails before export."
+links:
+  appUrl: "https://travel.vimalsingh.com"
+  demoUrl: "https://travel.vimalsingh.com/?demo=kyoto-5d"
+  repoUrl: "https://github.com/vimalsingh/wayfinder-travel"
+techStack:
+  - "Cloudflare Workers"
+  - "TypeScript"
+  - "OpenAI-Compatible API"
+  - "ICS Export"
+capabilities:
+  - "Walkable neighborhood day clustering"
+  - "Realistic transit & rest-window buffers"
+  - "Weather-aware rainy-day swap alternatives"
+  - "One-click calendar (.ics) & offline markdown export"
+agentInfo:
+  model: "Provider-agnostic (OpenAI-compatible / Local Ollama)"
+  runsOn: "Cloudflare Workers + Browser IndexedDB"
+  tools:
+    - "Geo-distance heuristic"
+    - "Transit buffer validator"
+    - "ICS generator"
+  humanInTheLoop: "Every day block is editable before locking; never books tickets or touches payment cards."
+  costToUse: "free"
+disclaimerLevel: "general"
+visibility: "public"
+---
+
+## Why I built it
+
+Most AI travel planners generate exhausting 11-stop checklists that ignore jet lag, nap windows, transit lines, and closed museum Mondays. As someone who loves planning trips but hates spreadsheet tedium, I wanted a studio tool that thinks in **walkable half-days** with honest breathing room.
+
+## What it can do
+
+Enter your destination, travel dates, pace preference (*unhurried*, *balanced*, or *packed*), and any anchor reservations. Wayfinder proposes two contrasting daily rhythms—each grouped into morning and afternoon neighborhood clusters—complete with realistic transit margins and a backup indoor option if rain rolls in.
+
+## How it works
+
+- **Two-pass planning loop:** Pass 1 clusters candidate stops geographically so you never zigzag across a city twice in one afternoon; Pass 2 checks opening-day constraints and inserts explicit rest buffers.
+- **Model-agnostic Worker:** Communicates through a tiny OpenAI-compatible JSON schema endpoint on `travel.vimalsingh.com`, backed by per-IP rate limits and a strict daily token ceiling.
+- **Browser-local drafts:** Itineraries live in IndexedDB and export cleanly to Markdown or `.ics` calendar files with zero account signup.
+
+## What I learned
+
+Constrain geography *before* asking a language model to write prose. Separating spatial clustering (deterministic Haversine distance checks) from editorial itinerary pacing cut hallucinated 10-minute cross-town commutes to nearly zero.

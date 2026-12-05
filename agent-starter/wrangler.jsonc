@@ -1,0 +1,21 @@
+{
+  // Copy this folder into a new repo for each subdomain agent (e.g. travel.vimalsingh.com).
+  // Store LLM_API_KEY strictly via `npx wrangler secret put LLM_API_KEY` — never in this file!
+  "name": "my-new-agent",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "AGENT_NAME": "Starter Agent",
+    "HUB_URL": "https://vimalsingh.com",
+    // Defaults to local Ollama ($0, offline) during `npm run dev`; override for production:
+    "LLM_BASE_URL": "http://127.0.0.1:11434/v1",
+    "LLM_MODEL": "qwen2.5:7b",
+    "MAX_REQ_PER_IP_PER_HOUR": "15",
+    "DAILY_GLOBAL_REQ_CAP": "250",
+    "ALLOW_BYOK": "true"
+  }
+}

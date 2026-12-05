@@ -1,0 +1,7 @@
+# Copy to `.dev.vars` for local Wrangler development (ignored by Git).
+# If testing against local Ollama (`ollama serve`), no API key is needed!
+
+LLM_API_KEY=""
+# Optional overrides for local testing against OpenRouter / Groq / OpenAI:
+# LLM_BASE_URL="https://openrouter.ai/api/v1"
+# LLM_MODEL="meta-llama/llama-3.3-70b-instruct:free"

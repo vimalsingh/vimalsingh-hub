@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Starter Agent — Vimal Singh</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #faf7f2;
+        --surface: #ffffff;
+        --subtle: #f3eee6;
+        --border: #e4ddd2;
+        --ink: #1c1917;
+        --muted: #57504a;
+        --accent: #b84326;
+        --on-accent: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #151311;
+          --surface: #1f1c19;
+          --subtle: #282420;
+          --border: #332e29;
+          --ink: #f5f1ea;
+          --muted: #b8afa3;
+          --accent: #e87b5a;
+          --on-accent: #151311;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        line-height: 1.6;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+        padding: 0.85rem 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      header a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.875rem;
+      }
+      header a:hover {
+        color: var(--accent);
+      }
+      main {
+        width: min(100%, 48rem);
+        margin: 0 auto;
+        padding: 1.5rem 1rem 2.5rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      h1 {
+        font-family: Georgia, Cambria, serif;
+        font-size: 1.75rem;
+        margin: 0;
+      }
+      .disclaimer {
+        font-size: 0.8125rem;
+        color: var(--muted);
+        background: var(--subtle);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        padding: 0.65rem 0.9rem;
+        border-radius: 0.5rem;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .chip {
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 0.35rem 0.8rem;
+        font-size: 0.8125rem;
+        cursor: pointer;
+      }
+      .chip:hover {
+        border-color: var(--accent);
+      }
+      #log {
+        flex: 1;
+        min-height: 16rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 0.625rem;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        overflow-y: auto;
+      }
+      .msg {
+        padding: 0.75rem 0.95rem;
+        border-radius: 0.5rem;
+        white-space: pre-wrap;
+        font-size: 0.9375rem;
+      }
+      .msg.user {
+        align-self: flex-end;
+        background: var(--subtle);
+        border: 1px solid var(--border);
+        max-width: 85%;
+      }
+      .msg.assistant {
+        align-self: flex-start;
+        background: var(--bg);
+        border-left: 3px solid var(--accent);
+        max-width: 92%;
+      }
+      form {
+        display: flex;
+        gap: 0.6rem;
+      }
+      textarea {
+        flex: 1;
+        resize: vertical;
+        min-height: 3rem;
+        padding: 0.65rem 0.85rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        font: inherit;
+      }
+      button.primary {
+        background: var(--accent);
+        color: var(--on-accent);
+        border: none;
+        border-radius: 0.5rem;
+        padding: 0 1.2rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      details.byok {
+        font-size: 0.8125rem;
+        background: var(--subtle);
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        padding: 0.6rem 0.9rem;
+      }
+      details.byok summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .byok-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+        gap: 0.6rem;
+        margin-top: 0.65rem;
+      }
+      .byok-grid input {
+        width: 100%;
+        padding: 0.4rem 0.6rem;
+        border-radius: 0.375rem;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="https://vimalsingh.com">← Back to vimalsingh.com</a>
+      <span style="font-size: 0.75rem; color: var(--muted)">Independent Subdomain Agent</span>
+    </header>
+
+    <main>
+      <div>
+        <h1>Starter Utility Agent</h1>
+        <p style="margin: 0.25rem 0 0; color: var(--muted); font-size: 0.95rem">
+          Provider-agnostic Cloudflare Worker template with rate limits, spend caps, and optional BYOK.
+        </p>
+      </div>
+
+      <aside class="disclaimer" aria-label="AI disclaimer">
+        <strong>Human-in-the-loop note:</strong> Outputs are a starting point for organization and exploration—always verify details before acting, and never paste sensitive personal or financial credentials.
+      </aside>
+
+      <div class="chips" aria-label="Sample prompts">
+        <button type="button" class="chip" data-prompt="Help me break a 3-day trip into calm, walkable half-days with rest buffers.">
+          Plan a calm 3-day itinerary
+        </button>
+        <button type="button" class="chip" data-prompt="Turn these rough notes into 5 clear questions to review with my team.">
+          Distill 5 review questions
+        </button>
+      </div>
+
+      <div id="log" aria-live="polite">
+        <div class="msg assistant">Ready when you are. Pick a sample prompt above or write your own below.</div>
+      </div>
+
+      <form id="chat-form">
+        <label for="prompt" style="position: absolute; left: -9999px">Your prompt</label>
+        <textarea id="prompt" rows="2" maxlength="4000" placeholder="Describe what you want structured..." required></textarea>
+        <button type="submit" class="primary" id="send-btn">Send</button>
+      </form>
+
+      <details class="byok">
+        <summary>Optional: Bring Your Own API Key (BYOK) or Custom Endpoint</summary>
+        <p style="margin: 0.4rem 0; color: var(--muted)">
+          Stored only in your browser tab's <code>sessionStorage</code> (cleared when this tab closes).
+        </p>
+        <div class="byok-grid">
+          <label>
+            Base URL
+            <input id="byok-url" type="url" placeholder="https://openrouter.ai/api/v1" />
+          </label>
+          <label>
+            Model
+            <input id="byok-model" type="text" placeholder="meta-llama/llama-3.3-70b-instruct:free" />
+          </label>
+          <label>
+            API Key
+            <input id="byok-key" type="password" placeholder="sk-..." autocomplete="off" />
+          </label>
+        </div>
+      </details>
+    </main>
+
+    <script>
+      const log = document.getElementById('log');
+      const form = document.getElementById('chat-form');
+      const promptEl = document.getElementById('prompt');
+      const sendBtn = document.getElementById('send-btn');
+      const byokUrl = document.getElementById('byok-url');
+      const byokModel = document.getElementById('byok-model');
+      const byokKey = document.getElementById('byok-key');
+
+      const messages = [];
+
+      // Restore tab-scoped BYOK settings
+      byokUrl.value = sessionStorage.getItem('byok_url') || '';
+      byokModel.value = sessionStorage.getItem('byok_model') || '';
+      byokKey.value = sessionStorage.getItem('byok_key') || '';
+      for (const [el, key] of [[byokUrl, 'byok_url'], [byokModel, 'byok_model'], [byokKey, 'byok_key']]) {
+        el.addEventListener('input', () => sessionStorage.setItem(key, el.value.trim()));
+      }
+
+      document.querySelectorAll('[data-prompt]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          promptEl.value = btn.getAttribute('data-prompt') || '';
+          promptEl.focus();
+        });
+      });
+
+      function appendBubble(role, text) {
+        const div = document.createElement('div');
+        div.className = `msg ${role}`;
+        div.textContent = text;
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+        return div;
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const content = promptEl.value.trim();
+        if (!content) return;
+
+        promptEl.value = '';
+        messages.push({ role: 'user', content });
+        appendBubble('user', content);
+        const pending = appendBubble('assistant', 'Thinking…');
+        sendBtn.disabled = true;
+
+        try {
+          const headers = { 'Content-Type': 'application/json' };
+          if (byokKey.value) headers['X-User-API-Key'] = byokKey.value;
+          if (byokUrl.value) headers['X-User-Base-Url'] = byokUrl.value;
+          if (byokModel.value) headers['X-User-Model'] = byokModel.value;
+
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ messages }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            pending.textContent = `Notice: ${data.error || 'Request failed.'}`;
+          } else {
+            pending.textContent = data.reply;
+            messages.push({ role: 'assistant', content: data.reply });
+          }
+        } catch {
+          pending.textContent = 'Network error reaching /api/chat.';
+        } finally {
+          sendBtn.disabled = false;
+          promptEl.focus();
+        }
+      });
+    </script>
+  </body>
+</html>

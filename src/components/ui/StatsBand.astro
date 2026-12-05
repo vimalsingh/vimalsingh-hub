@@ -1,0 +1,113 @@
+---
+interface StatItem {
+  label: string;
+  value: number | string;
+  sublabel?: string;
+  href?: string;
+}
+
+interface Props {
+  total: number;
+  live: number;
+  building: number;
+  comingSoon: number;
+  categoriesCount?: number;
+  class?: string;
+}
+
+const {
+  total,
+  live,
+  building,
+  comingSoon,
+  categoriesCount,
+  class: className = '',
+} = Astro.props;
+
+const stats: StatItem[] = [
+  {
+    label: 'Total Projects',
+    value: total,
+    sublabel: 'Cataloged in hub',
+    href: '/projects/',
+  },
+  {
+    label: 'Live & Beta',
+    value: live,
+    sublabel: 'Ready to open',
+    href: '/projects/?status=live',
+  },
+  {
+    label: 'Building Now',
+    value: building,
+    sublabel: 'Active workbench',
+    href: '/projects/?status=building',
+  },
+  {
+    label: 'Ideas Queued',
+    value: comingSoon,
+    sublabel: 'Coming soon',
+    href: '/projects/?status=idea',
+  },
+  ...(typeof categoriesCount === 'number'
+    ? [
+        {
+          label: 'Life & Work Domains',
+          value: categoriesCount,
+          sublabel: 'Curated categories',
+          href: '#categories',
+        },
+      ]
+    : []),
+];
+---
+
+<section
+  aria-label="Portfolio summary statistics"
+  class:list={[
+    'rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] overflow-hidden',
+    className,
+  ]}
+>
+  <dl
+    class:list={[
+      'grid grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-subtle)]',
+      stats.length === 5 ? 'sm:grid-cols-5' : 'sm:grid-cols-4',
+    ]}
+  >
+    {
+      stats.map((item, idx) => (
+        <div
+          class:list={[
+            'p-4 sm:p-5 flex flex-col justify-between transition-colors',
+            idx % 2 === 1 && 'border-l border-[var(--border-subtle)] sm:border-l-0',
+            idx === 4 && 'col-span-2 sm:col-span-1',
+          ]}
+        >
+          <dt class="text-xs font-mono-meta uppercase tracking-wider text-[var(--ink-secondary)]">
+            {item.href ? (
+              <a
+                href={item.href}
+                class="hover:text-[var(--accent-primary)] no-underline transition-colors"
+              >
+                {item.label}
+              </a>
+            ) : (
+              item.label
+            )}
+          </dt>
+          <dd class="mt-2 flex items-baseline gap-2">
+            <span class="text-2xl sm:text-3xl font-serif-editorial font-semibold text-[var(--ink-primary)] font-mono-meta">
+              {item.value}
+            </span>
+            {item.sublabel && (
+              <span class="text-xs text-[var(--ink-muted)] truncate">
+                {item.sublabel}
+              </span>
+            )}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>

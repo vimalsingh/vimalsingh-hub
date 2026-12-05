@@ -1,0 +1,59 @@
+---
+title: "SpecCritique Architecture Reviewer"
+slug: "speccritique-reviewer"
+summary: "Stress-tests product RFCs and technical design docs for missing failure modes, lock-in risks, and scope creep."
+category: "tech"
+type: "agent"
+status: "live"
+tags:
+  - "rfc"
+  - "product-management"
+  - "architecture"
+  - "ollama"
+startedDate: 2026-01-20
+updatedDate: 2026-11-30
+featured: false
+isSample: true
+cover:
+  src: "../../assets/covers/cover-tech.png"
+  alt: "Technical specification blueprint diagram highlighting edge cases and dependency boundaries."
+gallery: []
+links:
+  appUrl: "https://spec.vimalsingh.com"
+  repoUrl: "https://github.com/vimalsingh/speccritique"
+techStack:
+  - "Cloudflare Workers"
+  - "TypeScript"
+  - "Ollama Compatible"
+capabilities:
+  - "Uncovers silent failure & rollback gaps"
+  - "Flags vendor lock-in & hidden unit economics"
+  - "Separates must-haves from v2 scope creep"
+  - "Runs 100% locally via Ollama or BYOK"
+agentInfo:
+  model: "Bring-your-own-key or Local Ollama (Llama / Qwen / Claude)"
+  runsOn: "Cloudflare Workers + Local Browser Mode"
+  tools:
+    - "Markdown AST section parser"
+    - "Risk rubric scorer"
+  humanInTheLoop: "Produces structured margin questions for the author; never rewrites your spec behind your back."
+  costToUse: "bring-your-own-key"
+disclaimerLevel: "none"
+visibility: "public"
+---
+
+## Why I built it
+
+Before writing code, a 15-minute design review catches weeks of rework—yet solo builders rarely have a staff engineer + product partner on call at 10 p.m. to poke holes in a draft RFC.
+
+## What it can do
+
+Paste a Markdown product brief or system design doc. SpecCritique runs three distinct lenses—*Skeptical SRE*, *Cost-Conscious PM*, and *First-Time User*—returning 6–10 concrete questions ranked by severity.
+
+## How it works
+
+Splits documents by heading, evaluates against an explicit rubric JSON schema, and supports direct browser-to-`localhost:11434` connections so proprietary drafts never leave your laptop when using Ollama.
+
+## What I learned
+
+Prompts that ask an LLM to "improve my spec" produce bloated prose; prompts that ask it to "find the three assumptions most likely to page me at 2 a.m." produce gold.

@@ -1,0 +1,58 @@
+---
+title: "Tempo & Travel Block Builder"
+slug: "tempo-travel-blocks"
+summary: "Adapts your weekly strength and zone-2 routine on the fly when work travel or hotel gyms disrupt the plan."
+category: "fitness"
+type: "agent"
+status: "live"
+tags:
+  - "strength"
+  - "longevity"
+  - "travel-workouts"
+  - "mobility"
+startedDate: 2026-05-01
+updatedDate: 2026-11-20
+featured: false
+isSample: true
+cover:
+  src: "../../assets/covers/cover-fitness.png"
+  alt: "Adaptive training ring diagram swapping barbell movements for hotel dumbbell equivalents."
+gallery: []
+links:
+  appUrl: "https://tempo.vimalsingh.com"
+  demoUrl: "https://tempo.vimalsingh.com/?mode=hotel-dumbbells"
+techStack:
+  - "Cloudflare Workers"
+  - "TypeScript"
+  - "PWA Offline"
+capabilities:
+  - "Equipment-aware movement substitutions (barbell to hotel DB/bodyweight)"
+  - "Minimum-effective-dose 25-minute busy-day sessions"
+  - "Joint-friendly warm-up & mobility pairing"
+agentInfo:
+  model: "OpenAI-compatible structured workout planner"
+  runsOn: "Cloudflare Workers + Offline LocalStorage"
+  tools:
+    - "Movement pattern equivalence map"
+    - "Volume cap validator"
+  humanInTheLoop: "Caps intensity jumps and prompts users to skip or swap any movement that causes sharp pain."
+  costToUse: "free"
+disclaimerLevel: "health"
+visibility: "public"
+---
+
+## Why I built it
+
+Consistency rarely breaks during normal weeks—it breaks when a three-day trip leaves you with 28 minutes and a pair of 30-lb hotel dumbbells, turning one missed session into two idle weeks.
+
+## What it can do
+
+Select your usual movement pattern (hinge, push, pull, squat, carry), available equipment, and time cap. Tempo translates the session into an equivalent stimulus that preserves the habit without junk volume.
+
+## How it works
+
+Maps exercises across deterministic biomechanical movement families first, using the language model only to sequence supersets and rest cues cleanly for the time window.
+
+## What I learned
+
+Solving for the *minimum effective session* on chaotic weeks keeps multi-month training streaks alive far better than optimizing peak-week programming.

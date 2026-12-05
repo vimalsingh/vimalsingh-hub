@@ -1,0 +1,58 @@
+---
+title: "Feynman Loop Study Partner"
+slug: "feynman-loop-tutor"
+summary: "Listens as you explain a concept in your own words, then pinpoints the exact step where your mental model blurs."
+category: "learning"
+type: "agent"
+status: "live"
+tags:
+  - "active-recall"
+  - "mental-models"
+  - "socratic"
+  - "study"
+startedDate: 2026-03-22
+updatedDate: 2026-11-18
+featured: false
+isSample: true
+cover:
+  src: "../../assets/covers/cover-learning.png"
+  alt: "Connected concept nodes illustrating active recall and Socratic questioning."
+gallery: []
+links:
+  appUrl: "https://feynman.vimalsingh.com"
+  demoUrl: "https://feynman.vimalsingh.com/?topic=dns-resolution"
+techStack:
+  - "Cloudflare Workers"
+  - "TypeScript"
+  - "Markdown"
+capabilities:
+  - "Grades explanation clarity vs. jargon hand-waving"
+  - "Asks targeted Socratic follow-up questions"
+  - "Exports spaced-repetition Q&A cards (Anki CSV)"
+agentInfo:
+  model: "OpenAI-compatible Socratic prompt loop (free demo + BYOK)"
+  runsOn: "Cloudflare Workers"
+  tools:
+    - "Jargon detector"
+    - "Anki TSV/CSV exporter"
+  humanInTheLoop: "You write the explanation first—the agent withholds answers until you test your own recall."
+  costToUse: "free"
+disclaimerLevel: "none"
+visibility: "public"
+---
+
+## Why I built it
+
+One-click AI summaries create an illusion of competence: everything nods along smoothly while you read, then evaporates the moment you try to explain it from memory.
+
+## What it can do
+
+Pick a topic or paste study notes, close the source, and write how you think it works. Feynman Loop highlights where you leaned on buzzwords and asks one concrete edge-case question to sharpen understanding.
+
+## How it works
+
+Uses a structured three-stage state machine (*Explain -> Probe Gap -> Synthesize Flashcards*) so the session ends cleanly in 5–7 minutes.
+
+## What I learned
+
+Productive friction is the core product value in learning tools—removing all effort removes all retention.

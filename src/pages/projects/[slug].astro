@@ -1,0 +1,423 @@
+---
+import { render } from 'astro:content';
+import { Picture } from 'astro:assets';
+import {
+  CheckCircle2,
+  GitBranch,
+  FileText,
+  PlayCircle,
+  ArrowLeft,
+  ArrowRight,
+} from '@lucide/astro';
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import AgentSpecCard from '@/components/layout/AgentSpecCard.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import Badge from '@/components/ui/Badge.astro';
+import Button from '@/components/ui/Button.astro';
+import Callout from '@/components/ui/Callout.astro';
+import Tag from '@/components/ui/Tag.astro';
+import StatusTimeline from '@/components/ui/StatusTimeline.astro';
+import CategoryIcon from '@/components/ui/CategoryIcon.astro';
+import { SITE_CONFIG, getCategoryBySlug } from '@/site.config';
+import {
+  getVisibleProjects,
+  getLabNotesForProject,
+  type ProjectEntry,
+} from '@/utils/content';
+import { formatShortDate, formatIsoDate } from '@/utils/dates';
+
+export async function getStaticPaths() {
+  const allProjects = await getVisibleProjects();
+  return allProjects.map((project) => {
+    const siblings = allProjects.filter((p) => p.data.category === project.data.category);
+    const currentIndex = siblings.findIndex((p) => p.data.slug === project.data.slug);
+    const prevInCategory = currentIndex > 0 ? siblings[currentIndex - 1] : undefined;
+    const nextInCategory =
+      currentIndex >= 0 && currentIndex < siblings.length - 1
+        ? siblings[currentIndex + 1]
+        : undefined;
+
+    return {
+      params: { slug: project.data.slug },
+      props: { project, prevInCategory, nextInCategory },
+    };
+  });
+}
+
+interface Props {
+  project: ProjectEntry;
+  prevInCategory?: ProjectEntry;
+  nextInCategory?: ProjectEntry;
+}
+
+const { project, prevInCategory, nextInCategory } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+const category = getCategoryBySlug(data.category);
+const projectNotes = await getLabNotesForProject(data.slug);
+
+const hasExternalActions = Boolean(
+  data.links.appUrl ||
+  data.links.demoUrl ||
+  data.links.repoUrl ||
+  data.links.writeupUrl ||
+  data.links.videoUrl
+);
+
+const isSoftwareType =
+  data.type === 'agent' || data.type === 'app' || data.type === 'tool';
+
+const projectJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': isSoftwareType ? 'SoftwareApplication' : 'CreativeWork',
+  name: data.title,
+  description: data.summary,
+  url: new URL(`/projects/${data.slug}/`, SITE_CONFIG.siteUrl).toString(),
+  dateCreated: formatIsoDate(data.startedDate),
+  dateModified: formatIsoDate(data.updatedDate),
+  ...(isSoftwareType
+    ? {
+        applicationCategory: category?.label ?? 'Artificial Intelligence',
+        operatingSystem: 'Web',
+      }
+    : {}),
+  author: {
+    '@type': 'Person',
+    name: SITE_CONFIG.name,
+    url: SITE_CONFIG.siteUrl,
+  },
+};
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.summary}
+  ogImage={`/og/projects/${data.slug}.png`}
+  ogType="article"
+  publishedTime={data.startedDate.toISOString()}
+  modifiedTime={data.updatedDate.toISOString()}
+  noindex={data.visibility === 'draft'}
+  jsonLd={projectJsonLd}
+>
+  <article
+    data-category={data.category}
+    class="mx-auto max-w-[var(--container-max)] px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12"
+  >
+    <!-- Hidden Pagefind Facet & Metadata Hooks -->
+    <div class="hidden" aria-hidden="true">
+      <span data-pagefind-filter="category">{category?.label ?? data.category}</span>
+      <span data-pagefind-filter="type">{data.type}</span>
+      <span data-pagefind-filter="status">{data.status}</span>
+      <span data-pagefind-meta="category">{category?.label ?? data.category}</span>
+      <span data-pagefind-meta="status">{data.status}</span>
+    </div>
+
+    <!-- Breadcrumbs -->
+    <Breadcrumbs
+      items={[
+        { label: 'Projects', href: '/projects/' },
+        ...(category
+          ? [{ label: category.label, href: `/category/${category.slug}/` }]
+          : []),
+        { label: data.title },
+      ]}
+    />
+
+    <!-- Project Hero -->
+    <header
+      class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start pb-10 border-b border-[var(--border-subtle)]"
+    >
+      <div class="lg:col-span-7 space-y-5">
+        <div class="flex flex-wrap items-center gap-2.5">
+          {
+            category && (
+              <a
+                href={`/category/${category.slug}/`}
+                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--cat-tint)] text-[var(--cat-accent)] text-xs font-mono-meta font-semibold no-underline hover:underline"
+              >
+                <CategoryIcon name={category.icon} size={14} />
+                <span>{category.label}</span>
+              </a>
+            )
+          }
+          <Badge kind="status" status={data.status} />
+          <Badge kind="type" projectType={data.type} />
+          {data.isSample && <Badge kind="sample" label="Sample project (replaceable)" />}
+          {data.visibility === 'draft' && <Badge kind="draft" />}
+          <span class="text-xs font-mono-meta text-[var(--ink-muted)]">
+            Updated{' '}
+            <time datetime={formatIsoDate(data.updatedDate)}>
+              {formatShortDate(data.updatedDate)}
+            </time>
+          </span>
+        </div>
+
+        <h1
+          data-pagefind-meta="title"
+          class="text-[length:var(--text-h1)] sm:text-[length:var(--text-display)] font-serif-editorial font-semibold leading-[1.1]"
+        >
+          {data.title}
+        </h1>
+
+        <p
+          class="text-[length:var(--text-body-lg)] text-[var(--ink-secondary)] leading-relaxed max-w-[62ch]"
+        >
+          {data.summary}
+        </p>
+
+        <!-- Primary & Secondary External CTAs -->
+        {
+          hasExternalActions ? (
+            <div class="space-y-2.5 pt-2 no-print">
+              <div class="flex flex-wrap items-center gap-3">
+                {data.links.appUrl && (
+                  <Button
+                    href={data.links.appUrl}
+                    variant="primary"
+                    size="lg"
+                    external={true}
+                  >
+                    Open agent
+                  </Button>
+                )}
+                {data.links.demoUrl && (
+                  <Button
+                    href={data.links.demoUrl}
+                    variant={data.links.appUrl ? 'secondary' : 'primary'}
+                    size="lg"
+                    external={true}
+                  >
+                    Try demo
+                  </Button>
+                )}
+                {data.links.repoUrl && (
+                  <Button
+                    href={data.links.repoUrl}
+                    variant="outline"
+                    size="md"
+                    external={true}
+                  >
+                    <GitBranch size={15} aria-hidden="true" />
+                    <span>Source</span>
+                  </Button>
+                )}
+                {data.links.writeupUrl && (
+                  <Button
+                    href={data.links.writeupUrl}
+                    variant="ghost"
+                    size="md"
+                    external={!data.links.writeupUrl.startsWith('https://vimalsingh.com')}
+                  >
+                    <FileText size={15} aria-hidden="true" />
+                    <span>Write-up</span>
+                  </Button>
+                )}
+                {data.links.videoUrl && (
+                  <Button
+                    href={data.links.videoUrl}
+                    variant="ghost"
+                    size="md"
+                    external={true}
+                  >
+                    <PlayCircle size={15} aria-hidden="true" />
+                    <span>Walkthrough</span>
+                  </Button>
+                )}
+              </div>
+              {(data.links.appUrl || data.links.demoUrl) && (
+                <p class="text-xs font-mono-meta text-[var(--ink-muted)]">
+                  External app links open in a new tab on their own dedicated subdomain.
+                </p>
+              )}
+            </div>
+          ) : (
+            <p class="text-xs font-mono-meta text-[var(--ink-muted)] bg-[var(--bg-subtle)] inline-block px-3 py-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)]">
+              Currently in <strong>{data.status}</strong> stage — public app URL will be
+              linked here on launch.
+            </p>
+          )
+        }
+
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          {
+            data.tags.map((tag) => (
+              <Tag label={tag} href={`/projects/?tag=${encodeURIComponent(tag)}`} />
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Cover Artwork -->
+      <div class="lg:col-span-5">
+        <div
+          class="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]"
+        >
+          <Picture
+            src={data.cover.src}
+            formats={['avif', 'webp']}
+            widths={[540, 840, 1200]}
+            sizes="(max-width: 1024px) 100vw, 42vw"
+            alt={data.cover.alt}
+            loading="eager"
+            decoding="sync"
+            class="w-full h-auto aspect-[16/10] object-cover"
+          />
+        </div>
+      </div>
+    </header>
+
+    <!-- Honest-AI Domain Disclaimer Banner -->
+    {data.disclaimerLevel !== 'none' && <Callout variant={data.disclaimerLevel} />}
+
+    <!-- Main Case Study Body + Sticky Agent Spec Sheet -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <div class="lg:col-span-8 space-y-12 min-w-0">
+        <!-- Capabilities Highlight Box -->
+        <section
+          aria-labelledby="capabilities-heading"
+          class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-card)] space-y-4"
+        >
+          <h2
+            id="capabilities-heading"
+            class="text-lg font-serif-editorial font-semibold"
+          >
+            Key Capabilities at a Glance
+          </h2>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {
+              data.capabilities.map((cap) => (
+                <li class="flex items-start gap-2.5 text-sm text-[var(--ink-primary)]">
+                  <CheckCircle2
+                    size={17}
+                    class="mt-0.5 shrink-0 text-[var(--cat-accent)]"
+                    aria-hidden="true"
+                  />
+                  <span>{cap}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <!-- MDX Narrative Sections (Why I built it, What it can do, How it works, What I learned) -->
+        <div class="editorial-prose">
+          <Content />
+        </div>
+
+        <!-- Gallery / Screenshots -->
+        {
+          data.gallery.length > 0 && (
+            <section
+              aria-labelledby="gallery-heading"
+              class="space-y-5 pt-4 border-t border-[var(--border-subtle)]"
+            >
+              <h2
+                id="gallery-heading"
+                class="text-[length:var(--text-h2)] font-serif-editorial font-semibold"
+              >
+                Interface &amp; Workflow Snapshots
+              </h2>
+              <div class="grid grid-cols-1 gap-6">
+                {data.gallery.map((item) => (
+                  <figure class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden shadow-[var(--shadow-card)]">
+                    <Picture
+                      src={item.src}
+                      formats={['avif', 'webp']}
+                      widths={[640, 960, 1280]}
+                      sizes="(max-width: 1024px) 100vw, 64vw"
+                      alt={item.alt}
+                      loading="lazy"
+                      class="w-full h-auto"
+                    />
+                    {item.caption && (
+                      <figcaption class="px-4 py-3 text-xs font-mono-meta text-[var(--ink-secondary)] border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
+                        {item.caption}
+                      </figcaption>
+                    )}
+                  </figure>
+                ))}
+              </div>
+            </section>
+          )
+        }
+
+        <!-- Project Update Timeline (from Lab Notes) -->
+        <section
+          aria-labelledby="timeline-heading"
+          class="space-y-5 pt-6 border-t border-[var(--border-subtle)]"
+        >
+          <div class="flex items-baseline justify-between gap-4">
+            <h2
+              id="timeline-heading"
+              class="text-[length:var(--text-h2)] font-serif-editorial font-semibold"
+            >
+              Project Update Timeline
+            </h2>
+            <a
+              href="/lab-notes/"
+              class="text-xs font-mono-meta text-[var(--accent-primary)] hover:underline no-underline"
+            >
+              All lab notes →
+            </a>
+          </div>
+          <StatusTimeline
+            notes={projectNotes}
+            emptyMessage="Initial specification logged—future iterations and release notes for this project will appear here automatically."
+          />
+        </section>
+      </div>
+
+      <!-- Right Column: Agent Spec Sheet -->
+      <div class="lg:col-span-4 lg:sticky lg:top-24">
+        <AgentSpecCard
+          agentInfo={data.agentInfo}
+          techStack={data.techStack}
+          startedDate={data.startedDate}
+          updatedDate={data.updatedDate}
+        />
+      </div>
+    </div>
+
+    <!-- Previous / Next Within Category -->
+    {
+      (prevInCategory || nextInCategory) && (
+        <nav
+          aria-label={`More projects in ${category?.label ?? data.category}`}
+          class="pt-10 border-t border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-2 gap-4 no-print"
+        >
+          {prevInCategory ? (
+            <a
+              href={`/projects/${prevInCategory.data.slug}/`}
+              class="group p-5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] transition-colors no-underline"
+            >
+              <span class="inline-flex items-center gap-1.5 text-xs font-mono-meta text-[var(--ink-muted)]">
+                <ArrowLeft size={13} aria-hidden="true" />
+                <span>Previous in {category?.label}</span>
+              </span>
+              <p class="mt-1.5 font-serif-editorial font-semibold text-lg text-[var(--ink-primary)] group-hover:text-[var(--accent-primary)] transition-colors">
+                {prevInCategory.data.title}
+              </p>
+            </a>
+          ) : (
+            <div class="hidden sm:block" />
+          )}
+
+          {nextInCategory && (
+            <a
+              href={`/projects/${nextInCategory.data.slug}/`}
+              class="group p-5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] transition-colors no-underline sm:text-right"
+            >
+              <span class="inline-flex items-center sm:justify-end gap-1.5 text-xs font-mono-meta text-[var(--ink-muted)]">
+                <span>Next in {category?.label}</span>
+                <ArrowRight size={13} aria-hidden="true" />
+              </span>
+              <p class="mt-1.5 font-serif-editorial font-semibold text-lg text-[var(--ink-primary)] group-hover:text-[var(--accent-primary)] transition-colors">
+                {nextInCategory.data.title}
+              </p>
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </article>
+</BaseLayout>

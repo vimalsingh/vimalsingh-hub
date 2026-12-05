@@ -1,0 +1,63 @@
+---
+title: "Runway & Cash-Flow Lens"
+slug: "runway-ledger"
+summary: "Browser-local CSV statement analyzer that spots subscription creep and models calm personal runway scenarios."
+category: "finance"
+type: "agent"
+status: "live"
+tags:
+  - "cash-flow"
+  - "privacy-first"
+  - "subscriptions"
+  - "csv"
+startedDate: 2026-03-04
+updatedDate: 2026-11-24
+featured: true
+isSample: true
+cover:
+  src: "../../assets/covers/cover-ledger-lens.png"
+  alt: "Editorial financial bar chart modeling monthly burn rate and personal savings runway."
+gallery: []
+links:
+  appUrl: "https://ledger.vimalsingh.com"
+  demoUrl: "https://ledger.vimalsingh.com/?synthetic=1"
+  repoUrl: "https://github.com/vimalsingh/runway-ledger"
+techStack:
+  - "TypeScript"
+  - "Web Workers"
+  - "Cloudflare Workers"
+  - "CSV Parser"
+capabilities:
+  - "100% client-side PII & account-number scrubbing"
+  - "Recurring charge & silent price-hike detection"
+  - "Interactive sabbatical / career-break runway sliders"
+  - "Plain-English merchant categorization review"
+agentInfo:
+  model: "Local rules + optional anonymized merchant clustering"
+  runsOn: "Browser Web Worker + Cloudflare Static Edge"
+  tools:
+    - "Client-side CSV sanitizer"
+    - "Deterministic compound runway math"
+  humanInTheLoop: "Raw bank CSVs stay in browser memory; all arithmetic runs in deterministic TypeScript, never LLM mental math."
+  costToUse: "free"
+disclaimerLevel: "finance"
+visibility: "public"
+---
+
+## Why I built it
+
+Connecting live bank credentials through third-party aggregators just to answer *"What is our true baseline monthly burn, and which subscriptions quietly crept up 20%?"* always felt invasive.
+
+## What it can do
+
+Drop a standard bank or card CSV into the browser tab (or click **Load synthetic household data** to explore safely). Runway Lens strips account numbers locally, groups recurring merchants, highlights price hikes, and lets you test *"what if"* savings scenarios with instant sliders.
+
+## How it works
+
+- **Strict privacy boundary:** CSV parsing and regex PII redaction execute inside a browser Web Worker—raw rows never touch a server.
+- **Deterministic math:** Every dollar total, burn average, and runway month calculation is pure unit-tested TypeScript.
+- **Optional AI pass:** Only if toggled on, deduplicated merchant labels (without amounts or dates) are grouped into clean categories.
+
+## What I learned
+
+Never let a language model add numbers. Pairing deterministic TypeScript arithmetic with optional LLM label clean-up gives users both speed and mathematical trust.

@@ -1,0 +1,49 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import Callout from '@/components/ui/Callout.astro';
+import { SITE_CONFIG } from '@/site.config';
+---
+
+<BaseLayout
+  title="Honest-AI Disclaimer"
+  description="Important usage boundaries for personal AI tools across Health, Fitness, Personal Finance, Spirituality, and general productivity."
+>
+  <div
+    class="mx-auto max-w-[var(--container-max)] px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10"
+  >
+    <Breadcrumbs items={[{ label: 'Disclaimer' }]} />
+
+    <div class="editorial-prose">
+      <h1>Honest-AI &amp; Domain Disclaimers</h1>
+      <p class="text-xs font-mono-meta text-[var(--ink-muted)]">
+        Last updated: December 4, 2026
+      </p>
+
+      <p>
+        Every project listed on <code>{SITE_CONFIG.domain}</code> is an independent personal
+        software project shared in good faith for learning, exploration, and everyday organization.
+        Language models are probabilistic systems—they can misread context, omit critical nuances,
+        or generate plausible-sounding errors.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-5xl">
+      <Callout variant="health" title="Health & Fitness Projects" />
+      <Callout variant="finance" title="Personal Finance Projects" />
+      <Callout variant="spiritual" title="Spirituality & Reflection Projects" />
+      <Callout variant="general" title="General Software & AI Projects" />
+    </div>
+
+    <div class="editorial-prose">
+      <h2>No professional relationship or warranty</h2>
+      <p>
+        Using this website or any linked project does not create a medical, fiduciary,
+        financial, legal, therapeutic, or pastoral relationship. All software, write-ups,
+        and datasets are provided <em>“as is”</em> without warranty of any kind. Always consult
+        a qualified, licensed professional before making medical, financial, tax, legal, or
+        safety-critical decisions.
+      </p>
+    </div>
+  </div>
+</BaseLayout>

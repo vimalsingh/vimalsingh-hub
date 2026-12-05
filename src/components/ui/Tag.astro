@@ -1,0 +1,26 @@
+---
+interface Props {
+  label: string;
+  href?: string;
+  active?: boolean;
+  class?: string;
+}
+
+const { label, href, active = false, class: className = '' } = Astro.props;
+
+const baseClass =
+  'inline-flex items-center px-2.5 py-0.5 rounded-[var(--radius-sm)] text-xs font-mono-meta transition-colors no-underline';
+const stateClass = active
+  ? 'bg-[var(--accent-primary)] text-[var(--ink-on-accent)] border border-transparent'
+  : 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]';
+---
+
+{
+  href ? (
+    <a href={href} class:list={[baseClass, stateClass, className]}>
+      #{label}
+    </a>
+  ) : (
+    <span class:list={[baseClass, stateClass, className]}>#{label}</span>
+  )
+}

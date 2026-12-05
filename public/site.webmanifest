@@ -1,0 +1,22 @@
+{
+  "name": "Vimal Singh — Personal AI Project Hub",
+  "short_name": "Vimal Singh",
+  "description": "Product mind, builder's hands: AI projects made to be useful",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf7f2",
+  "theme_color": "#b84326",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+---
+import { ArrowRight } from '@lucide/astro';
+import CategoryIcon from './CategoryIcon.astro';
+import type { CategoryDefinition } from '@/site.config';
+
+interface Props {
+  category: CategoryDefinition;
+  count: number;
+  liveCount?: number;
+  class?: string;
+}
+
+const { category, count, liveCount, class: className = '' } = Astro.props;
+---
+
+<a
+  href={`/category/${category.slug}/`}
+  data-category={category.slug}
+  class:list={[
+    'group relative flex flex-col justify-between p-5 sm:p-6 rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] border-l-[3px] border-l-[var(--cat-accent)] shadow-[var(--shadow-card)] card-lift no-underline',
+    className,
+  ]}
+>
+  <div>
+    <div class="flex items-center justify-between gap-3">
+      <span
+        class="inline-flex items-center justify-center w-10 h-10 rounded-[var(--radius-sm)] bg-[var(--cat-tint)] text-[var(--cat-accent)] transition-transform duration-200 group-hover:scale-105"
+      >
+        <CategoryIcon name={category.icon} size={20} />
+      </span>
+      <span
+        class="text-xs font-mono-meta text-[var(--ink-secondary)] bg-[var(--bg-subtle)] px-2.5 py-0.5 rounded-full border border-[var(--border-subtle)]"
+      >
+        {count}
+        {count === 1 ? 'project' : 'projects'}
+      </span>
+    </div>
+
+    <h3
+      class="mt-4 text-xl font-serif-editorial font-semibold text-[var(--ink-primary)] group-hover:text-[var(--cat-accent)] transition-colors"
+    >
+      {category.label}
+    </h3>
+
+    <p class="mt-1.5 text-sm text-[var(--ink-secondary)] leading-relaxed">
+      {category.shortDescription}
+    </p>
+  </div>
+
+  <div
+    class="mt-5 pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs font-mono-meta text-[var(--ink-secondary)]"
+  >
+    <span>
+      {
+        typeof liveCount === 'number' && liveCount > 0
+          ? `${liveCount} live / beta`
+          : 'Explore domain'
+      }
+    </span>
+    <span
+      class="inline-flex items-center gap-1 text-[var(--cat-accent)] font-medium group-hover:translate-x-0.5 transition-transform"
+    >
+      View <ArrowRight size={14} aria-hidden="true" />
+    </span>
+  </div>
+</a>

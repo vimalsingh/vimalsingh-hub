@@ -1,0 +1,92 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@/styles/tokens.css';
+import SeoHead from './SeoHead.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import SearchDialog from '@/components/ui/SearchDialog.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  pagefindIgnore?: boolean;
+  publishedTime?: string;
+  modifiedTime?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  ogImage,
+  ogType,
+  noindex = false,
+  pagefindIgnore = false,
+  publishedTime,
+  modifiedTime,
+  jsonLd,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- Zero-flash blocking theme initializer (< 350 bytes) -->
+    <script is:inline>
+      (function () {
+        function apply() {
+          let choice = 'system';
+          try {
+            const s = localStorage.getItem('vimal-hub-theme');
+            if (s === 'light' || s === 'dark' || s === 'system') choice = s;
+          } catch {}
+          const dark =
+            choice === 'dark' ||
+            (choice === 'system' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme-choice', choice);
+        }
+        apply();
+        document.addEventListener('astro:after-swap', apply);
+      })();
+    </script>
+
+    <SeoHead
+      title={title}
+      description={description}
+      canonicalPath={canonicalPath}
+      ogImage={ogImage}
+      ogType={ogType}
+      noindex={noindex}
+      publishedTime={publishedTime}
+      modifiedTime={modifiedTime}
+      jsonLd={jsonLd}
+    />
+
+    <ClientRouter />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <Header />
+
+    <main
+      id="main-content"
+      tabindex="-1"
+      class="flex-1 w-full focus:outline-none"
+      data-pagefind-body={!pagefindIgnore && !noindex ? '' : undefined}
+      data-pagefind-ignore={pagefindIgnore || noindex ? 'all' : undefined}
+    >
+      <slot />
+    </main>
+
+    <Footer />
+    <SearchDialog />
+  </body>
+</html>

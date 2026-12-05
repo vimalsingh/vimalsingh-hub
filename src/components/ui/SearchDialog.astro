@@ -1,0 +1,246 @@
+---
+import { Search, X } from '@lucide/astro';
+---
+
+<dialog
+  id="site-search-dialog"
+  aria-labelledby="search-dialog-title"
+  class="m-auto w-[min(92vw,42rem)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] text-[var(--ink-primary)] border border-[var(--border-strong)] shadow-[var(--shadow-dialog)] p-0 backdrop:bg-black/50 backdrop:backdrop-blur-[2px]"
+>
+  <div class="p-4 sm:p-5 border-b border-[var(--border-subtle)] flex items-center gap-3">
+    <Search size={18} class="text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
+    <label id="search-dialog-title" for="global-search-input" class="sr-only">
+      Search projects, categories, and lab notes
+    </label>
+    <input
+      id="global-search-input"
+      type="search"
+      placeholder="Search projects, capabilities, categories, or lab notes…"
+      autocomplete="off"
+      class="w-full bg-transparent text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
+    />
+    <button
+      type="button"
+      data-close-search
+      aria-label="Close search dialog"
+      class="p-1.5 rounded-[var(--radius-sm)] text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] cursor-pointer"
+    >
+      <X size={18} aria-hidden="true" />
+    </button>
+  </div>
+
+  <div
+    id="global-search-results"
+    class="max-h-[62vh] overflow-y-auto p-4 sm:p-5 space-y-2.5"
+    aria-live="polite"
+  >
+    <p class="text-sm text-[var(--ink-secondary)]">
+      Type at least 2 characters to search across every project case study, category, and
+      lab note.
+    </p>
+  </div>
+
+  <div
+    class="px-4 sm:px-5 py-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)] flex items-center justify-between text-xs font-mono-meta text-[var(--ink-muted)]"
+  >
+    <span
+      >Press <kbd
+        class="px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-subtle)]"
+        >Esc</kbd
+      > to close</span
+    >
+    <span>100% local static index · Pagefind</span>
+  </div>
+</dialog>
+
+<script>
+  interface FallbackDoc {
+    title: string;
+    url: string;
+    excerpt: string;
+    kind: string;
+    category?: string;
+    status?: string;
+  }
+
+  interface PagefindResultData {
+    url: string;
+    excerpt: string;
+    meta?: {
+      title?: string;
+      category?: string;
+      status?: string;
+    };
+  }
+
+  interface PagefindModule {
+    init: () => Promise<void>;
+    search: (query: string) => Promise<{
+      results: Array<{ data: () => Promise<PagefindResultData> }>;
+    }>;
+  }
+
+  let pagefindInstance: PagefindModule | null = null;
+  let fallbackIndex: FallbackDoc[] | null = null;
+
+  async function ensureSearchEngine() {
+    if (pagefindInstance || fallbackIndex) return;
+    try {
+      const pfPath = '/pagefind/pagefind.js';
+      const mod = (await import(/* @vite-ignore */ pfPath)) as PagefindModule;
+      await mod.init();
+      pagefindInstance = mod;
+      return;
+    } catch {
+      // During `npm run dev` before Pagefind has indexed `dist/`, seamlessly use build-free JSON index
+      try {
+        const res = await fetch('/search-index.json');
+        if (res.ok) {
+          fallbackIndex = (await res.json()) as FallbackDoc[];
+        }
+      } catch {
+        fallbackIndex = [];
+      }
+    }
+  }
+
+  function escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function bindSearchDialog() {
+    const dialog = document.getElementById(
+      'site-search-dialog'
+    ) as HTMLDialogElement | null;
+    const input = document.getElementById(
+      'global-search-input'
+    ) as HTMLInputElement | null;
+    const resultsContainer = document.getElementById('global-search-results');
+    if (!dialog || !input || !resultsContainer) return;
+
+    const openDialog = async () => {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+      input.focus();
+      await ensureSearchEngine();
+    };
+
+    document.querySelectorAll('[data-open-search]').forEach((btn) => {
+      if (btn.hasAttribute('data-search-bound')) return;
+      btn.setAttribute('data-search-bound', 'true');
+      btn.addEventListener('click', () => {
+        void openDialog();
+      });
+    });
+
+    dialog.querySelectorAll('[data-close-search]').forEach((btn) => {
+      if (btn.hasAttribute('data-search-bound')) return;
+      btn.setAttribute('data-search-bound', 'true');
+      btn.addEventListener('click', () => dialog.close());
+    });
+
+    if (!dialog.hasAttribute('data-backdrop-bound')) {
+      dialog.setAttribute('data-backdrop-bound', 'true');
+      dialog.addEventListener('click', (e) => {
+        const rect = dialog.getBoundingClientRect();
+        const clickedInDialog =
+          rect.top <= e.clientY &&
+          e.clientY <= rect.top + rect.height &&
+          rect.left <= e.clientX &&
+          e.clientX <= rect.left + rect.width;
+        if (!clickedInDialog) dialog.close();
+      });
+
+      input.addEventListener('input', async () => {
+        const q = input.value.trim();
+        if (q.length < 2) {
+          resultsContainer.innerHTML =
+            '<p class="text-sm text-[var(--ink-secondary)]">Type at least 2 characters to search across every project case study, category, and lab note.</p>';
+          return;
+        }
+
+        await ensureSearchEngine();
+
+        if (pagefindInstance) {
+          const searchRes = await pagefindInstance.search(q);
+          const top = await Promise.all(
+            searchRes.results.slice(0, 8).map((r) => r.data())
+          );
+          if (top.length === 0) {
+            resultsContainer.innerHTML = `<p class="text-sm text-[var(--ink-secondary)]">No matches found for <strong>${escapeHtml(q)}</strong>. Try a broader term or browse <a href="/projects/" class="underline text-[var(--accent-primary)]">all projects</a>.</p>`;
+            return;
+          }
+          resultsContainer.innerHTML = top
+            .map(
+              (item) => `
+              <a href="${escapeHtml(item.url)}" class="block p-3 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--accent-primary)] transition-colors no-underline">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-serif-editorial font-semibold text-base text-[var(--ink-primary)]">${escapeHtml(item.meta?.title ?? item.url)}</span>
+                  ${item.meta?.category ? `<span class="text-xs font-mono-meta text-[var(--ink-secondary)]">${escapeHtml(item.meta.category)}</span>` : ''}
+                </div>
+                <p class="mt-1 text-xs text-[var(--ink-secondary)] leading-relaxed">${item.excerpt}</p>
+              </a>
+            `
+            )
+            .join('');
+          return;
+        }
+
+        if (fallbackIndex) {
+          const lower = q.toLowerCase();
+          const matches = fallbackIndex
+            .filter(
+              (doc) =>
+                doc.title.toLowerCase().includes(lower) ||
+                doc.excerpt.toLowerCase().includes(lower) ||
+                (doc.category && doc.category.toLowerCase().includes(lower))
+            )
+            .slice(0, 8);
+
+          if (matches.length === 0) {
+            resultsContainer.innerHTML = `<p class="text-sm text-[var(--ink-secondary)]">No matches found for <strong>${escapeHtml(q)}</strong>.</p>`;
+            return;
+          }
+          resultsContainer.innerHTML = matches
+            .map(
+              (doc) => `
+              <a href="${escapeHtml(doc.url)}" class="block p-3 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--accent-primary)] transition-colors no-underline">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-serif-editorial font-semibold text-base text-[var(--ink-primary)]">${escapeHtml(doc.title)}</span>
+                  <span class="text-xs font-mono-meta text-[var(--ink-secondary)]">${escapeHtml(doc.kind)}</span>
+                </div>
+                <p class="mt-1 text-xs text-[var(--ink-secondary)] leading-relaxed">${escapeHtml(doc.excerpt)}</p>
+              </a>
+            `
+            )
+            .join('');
+        }
+      });
+    }
+
+    if (!Object.prototype.hasOwnProperty.call(window, '__vimalSearchShortcutBound')) {
+      Object.defineProperty(window, '__vimalSearchShortcutBound', { value: true });
+      window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          const activeDialog = document.getElementById(
+            'site-search-dialog'
+          ) as HTMLDialogElement | null;
+          if (activeDialog?.open) {
+            activeDialog.close();
+          } else {
+            void openDialog();
+          }
+        }
+      });
+    }
+  }
+
+  bindSearchDialog();
+  document.addEventListener('astro:after-swap', bindSearchDialog);
+</script>

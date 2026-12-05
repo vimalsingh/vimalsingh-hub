@@ -1,0 +1,87 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import Button from '@/components/ui/Button.astro';
+import Card from '@/components/ui/Card.astro';
+import Emblem from '@/components/ui/Emblem.astro';
+import { SITE_CONFIG } from '@/site.config';
+---
+
+<BaseLayout
+  title="About"
+  description={`About ${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}.`}
+>
+  <div
+    class="mx-auto max-w-[var(--container-max)] px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12"
+  >
+    <Breadcrumbs items={[{ label: 'About' }]} />
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <div class="lg:col-span-8 space-y-6 editorial-prose">
+        <h1 class="text-[length:var(--text-h1)] font-serif-editorial font-semibold">
+          About {SITE_CONFIG.name}
+        </h1>
+
+        <p class="text-[length:var(--text-body-lg)] text-[var(--ink-secondary)]">
+          {SITE_CONFIG.bio}
+        </p>
+
+        <h2>Product mind, builder’s hands</h2>
+        <p>
+          I approach AI from the product side first: starting not with a flashy model
+          capability, but with an ordinary moment where life or work gets unnecessarily
+          tangled—planning a multi-stop family trip, preparing calm questions before a
+          short doctor’s appointment, auditing creeping household subscriptions, or
+          pressure-testing a rough technical spec.
+        </p>
+        <p>
+          Whenever a workflow genuinely benefits from language models, I like building the
+          smallest, clearest version that solves the job—and keeping deterministic math,
+          schedules, and final decisions firmly in human hands.
+        </p>
+
+        <h2>What this hub is (and isn’t)</h2>
+        <ul>
+          <li>
+            <strong>A living workshop directory:</strong> Every project gets an honest case-study
+            page explaining why it exists, what it does well, where its boundaries sit, and
+            what broke along the way.
+          </li>
+          <li>
+            <strong>Independent subdomain apps:</strong> Live agents run on their own isolated
+            subdomains (such as <code>travel.{SITE_CONFIG.domain}</code>) so experiments
+            stay modular, fast, and easy to retire or evolve.
+          </li>
+          <li>
+            <strong>Built without lock-in:</strong> Plain Markdown files in Git, open-source
+            tooling, self-hosted typography, no tracking cookies, and no dependency on any proprietary
+            AI platform to keep this site online.
+          </li>
+        </ul>
+      </div>
+
+      <div class="lg:col-span-4 space-y-5">
+        <Card padding="lg" class="space-y-4 text-center flex flex-col items-center">
+          <Emblem size="md" />
+          <div>
+            <h2 class="text-lg font-serif-editorial font-semibold">
+              {SITE_CONFIG.name}
+            </h2>
+            <p class="text-xs font-mono-meta text-[var(--ink-muted)] mt-0.5">
+              {SITE_CONFIG.domain}
+            </p>
+          </div>
+          <p class="text-sm text-[var(--ink-secondary)]">
+            {SITE_CONFIG.tagline}
+          </p>
+          <div class="pt-2 flex flex-wrap justify-center gap-2.5 w-full">
+            <Button href="/projects/" variant="primary" size="sm">
+              Browse projects
+            </Button>
+            <Button href="/contact/" variant="outline" size="sm"> Contact </Button>
+          </div>
+        </Card>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

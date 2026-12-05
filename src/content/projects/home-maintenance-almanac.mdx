@@ -1,0 +1,54 @@
+---
+title: "Home Maintenance Almanac"
+slug: "home-maintenance-almanac"
+summary: "Seasonal preventative checklist generator tailored to your home’s climate zone, appliances, and build era."
+category: "everyday-life"
+type: "tool"
+status: "idea"
+tags:
+  - "home"
+  - "seasonal"
+  - "checklists"
+startedDate: 2026-10-05
+updatedDate: 2026-10-19
+featured: false
+isSample: true
+cover:
+  src: "../../assets/covers/cover-everyday-life.png"
+  alt: "Seasonal home maintenance calendar illustration with quarterly inspection milestones."
+gallery: []
+links: {}
+techStack:
+  - "Astro"
+  - "TypeScript"
+  - "ICS Calendar"
+capabilities:
+  - "Climate-zone seasonal task scheduling"
+  - "Filter & appliance model size reminders"
+  - "Annual recurring ICS calendar export"
+agentInfo:
+  model: "Static rule engine + optional LLM customizer"
+  runsOn: "Static Web + LocalStorage"
+  tools:
+    - "ICS calendar builder"
+  humanInTheLoop: "Generates an inspectable checklist; user selects which reminders to keep."
+  costToUse: "free"
+disclaimerLevel: "general"
+visibility: "public"
+---
+
+## Why I built it
+
+Preventative home care—flushing water heaters, cleaning dryer vents, sealing exterior caulk before winter rain—is simple when remembered on time and expensive when forgotten.
+
+## What it can do
+
+Currently scoped as an upcoming weekend build that produces a calm quarterly maintenance calendar without requiring another subscription app.
+
+## How it works
+
+Combines a curated deterministic baseline checklist by climate zone with an optional BYOK prompt pass for unusual older-home systems.
+
+## What I learned
+
+Scoping this first taught me that 80% of the value comes from well-researched static defaults rather than live model calls.

@@ -1,0 +1,87 @@
+---
+import {
+  getStatusMeta,
+  getTypeMeta,
+  COST_MODELS,
+  type ProjectStatus,
+  type ProjectType,
+  type CostToUse,
+} from '@/site.config';
+
+interface Props {
+  kind?: 'status' | 'type' | 'cost' | 'sample' | 'draft' | 'neutral';
+  status?: ProjectStatus;
+  projectType?: ProjectType;
+  cost?: CostToUse;
+  label?: string;
+  class?: string;
+}
+
+const {
+  kind = 'neutral',
+  status = 'live',
+  projectType = 'agent',
+  cost = 'free',
+  label,
+  class: className = '',
+} = Astro.props;
+
+const statusStyles: Record<ProjectStatus, string> = {
+  live: 'bg-[var(--status-live-bg)] text-[var(--status-live-fg)]',
+  beta: 'bg-[var(--status-beta-bg)] text-[var(--status-beta-fg)]',
+  building: 'bg-[var(--status-building-bg)] text-[var(--status-building-fg)]',
+  idea: 'bg-[var(--status-idea-bg)] text-[var(--status-idea-fg)]',
+  paused: 'bg-[var(--status-paused-bg)] text-[var(--status-paused-fg)]',
+  archived: 'bg-[var(--status-archived-bg)] text-[var(--status-archived-fg)]',
+};
+
+const statusDots: Record<ProjectStatus, string> = {
+  live: 'bg-[var(--status-live-dot)]',
+  beta: 'bg-[var(--status-beta-dot)]',
+  building: 'bg-[var(--status-building-dot)]',
+  idea: 'bg-[var(--status-idea-dot)]',
+  paused: 'bg-[var(--status-paused-dot)]',
+  archived: 'bg-[var(--status-archived-dot)]',
+};
+
+const resolvedLabel =
+  label ??
+  (kind === 'status'
+    ? getStatusMeta(status).label
+    : kind === 'type'
+      ? getTypeMeta(projectType).label
+      : kind === 'cost'
+        ? COST_MODELS[cost].shortLabel
+        : kind === 'sample'
+          ? 'Sample'
+          : kind === 'draft'
+            ? 'Draft preview'
+            : '');
+
+const styleClass =
+  kind === 'status'
+    ? statusStyles[status]
+    : kind === 'sample'
+      ? 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)] border border-dashed border-[var(--border-strong)]'
+      : kind === 'draft'
+        ? 'bg-[var(--accent-tint)] text-[var(--accent-primary)] border border-[var(--accent-border)]'
+        : 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)] border border-[var(--border-subtle)]';
+---
+
+<span
+  class:list={[
+    'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium font-mono-meta leading-5 whitespace-nowrap',
+    styleClass,
+    className,
+  ]}
+>
+  {
+    kind === 'status' && (
+      <span
+        class:list={['w-1.5 h-1.5 rounded-full shrink-0', statusDots[status]]}
+        aria-hidden="true"
+      />
+    )
+  }
+  {resolvedLabel}
+</span>

@@ -1,0 +1,300 @@
+---
+import { ArrowRight, Rss, Sparkles } from '@lucide/astro';
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import Emblem from '@/components/ui/Emblem.astro';
+import Button from '@/components/ui/Button.astro';
+import StatsBand from '@/components/ui/StatsBand.astro';
+import FeaturedCard from '@/components/ui/FeaturedCard.astro';
+import ProjectCard from '@/components/ui/ProjectCard.astro';
+import CategoryCard from '@/components/ui/CategoryCard.astro';
+import StatusTimeline from '@/components/ui/StatusTimeline.astro';
+import Card from '@/components/ui/Card.astro';
+import { SITE_CONFIG, CATEGORIES } from '@/site.config';
+import {
+  getVisibleProjects,
+  getVisibleLabNotes,
+  computePortfolioStats,
+} from '@/utils/content';
+
+const projects = await getVisibleProjects();
+const labNotes = await getVisibleLabNotes();
+const stats = computePortfolioStats(projects);
+
+const featuredProjects = projects.filter((p) => p.data.featured).slice(0, 3);
+const currentlyBuilding = projects
+  .filter((p) => p.data.status === 'building')
+  .slice(0, 3);
+
+const categoryStats = CATEGORIES.map((cat) => {
+  const inCat = projects.filter((p) => p.data.category === cat.slug);
+  const liveCount = inCat.filter(
+    (p) => p.data.status === 'live' || p.data.status === 'beta'
+  ).length;
+  return {
+    category: cat,
+    count: inCat.length,
+    liveCount,
+  };
+});
+
+const projectTitleMap = Object.fromEntries(
+  projects.map((p) => [p.data.slug, p.data.title])
+);
+
+const homeJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: `${SITE_CONFIG.name} — Personal AI Project Hub`,
+    url: SITE_CONFIG.siteUrl,
+    description: SITE_CONFIG.tagline,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: SITE_CONFIG.name,
+    url: SITE_CONFIG.siteUrl,
+    description: SITE_CONFIG.bio,
+  },
+];
+---
+
+<BaseLayout
+  title={`${SITE_CONFIG.name} — Personal AI Project Hub`}
+  description={`${SITE_CONFIG.tagline}. ${SITE_CONFIG.bio}`}
+  ogImage="/og/default.png"
+  jsonLd={homeJsonLd}
+>
+  <div class="mx-auto max-w-[var(--container-max)] px-4 sm:px-6 lg:px-8">
+    <!-- Editorial Hero -->
+    <section class="py-12 sm:py-16 lg:py-20 border-b border-[var(--border-subtle)]">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div class="lg:col-span-8 space-y-6 animate-enter">
+          <p
+            class="inline-flex items-center gap-2 text-xs font-mono-meta uppercase tracking-widest text-[var(--accent-primary)] font-medium"
+          >
+            <Sparkles size={14} aria-hidden="true" />
+            <span>Personal AI Project Hub · {SITE_CONFIG.domain}</span>
+          </p>
+
+          <h1
+            class="text-[length:var(--text-display)] font-serif-editorial font-semibold leading-[1.08] text-[var(--ink-primary)]"
+          >
+            Product mind, <em>builder’s hands</em>: AI projects made to be useful
+          </h1>
+
+          <p
+            class="text-[length:var(--text-body-lg)] text-[var(--ink-secondary)] max-w-[60ch] leading-relaxed"
+          >
+            {SITE_CONFIG.bio}
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <Button href="/projects/" variant="primary" size="lg">
+              Explore all projects <ArrowRight size={17} aria-hidden="true" />
+            </Button>
+            <Button href="/how-i-build/" variant="secondary" size="lg">
+              How I build &amp; host agents
+            </Button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 flex lg:justify-end">
+          <div
+            class="p-6 sm:p-8 rounded-[var(--radius-lg)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] flex flex-col items-center text-center space-y-3 max-w-xs w-full"
+          >
+            <Emblem size="lg" />
+            <p class="text-xs font-mono-meta text-[var(--ink-muted)] leading-relaxed">
+              1 Hub · {CATEGORIES.length} Life &amp; Work Domains · Independent Subdomain Agents
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Computed Telemetry Band -->
+      <div class="mt-10 sm:mt-12">
+        <StatsBand
+          total={stats.total}
+          live={stats.live}
+          building={stats.building}
+          comingSoon={stats.comingSoon}
+          categoriesCount={CATEGORIES.length}
+        />
+      </div>
+    </section>
+
+    <!-- Flagship / Featured Projects -->
+    {
+      featuredProjects.length > 0 && (
+        <section
+          aria-labelledby="featured-heading"
+          class="py-14 sm:py-16 border-b border-[var(--border-subtle)] space-y-8"
+        >
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p class="text-xs font-mono-meta uppercase tracking-wider text-[var(--accent-primary)] font-medium">
+                Selected Work
+              </p>
+              <h2
+                id="featured-heading"
+                class="mt-1 text-[length:var(--text-h1)] font-serif-editorial font-semibold"
+              >
+                Featured Agents &amp; Tools
+              </h2>
+            </div>
+            <a
+              href="/projects/"
+              class="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-primary)] hover:underline no-underline"
+            >
+              <span>Browse full directory ({stats.total})</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </a>
+          </div>
+
+          <div class="space-y-8">
+            {featuredProjects.map((project, idx) => (
+              <FeaturedCard project={project} priority={idx === 0} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Browse by Category -->
+    <section
+      id="categories"
+      aria-labelledby="categories-heading"
+      class="py-14 sm:py-16 border-b border-[var(--border-subtle)] space-y-8"
+    >
+      <div class="max-w-[64ch] space-y-2">
+        <p
+          class="text-xs font-mono-meta uppercase tracking-wider text-[var(--accent-primary)] font-medium"
+        >
+          Primary Taxonomy
+        </p>
+        <h2
+          id="categories-heading"
+          class="text-[length:var(--text-h1)] font-serif-editorial font-semibold"
+        >
+          Explore by Domain
+        </h2>
+        <p class="text-[var(--ink-secondary)] text-base">
+          Every project belongs to one primary life or work domain, with clear status
+          badges and honest guardrails where stakes are personal.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        {
+          categoryStats.map(({ category, count, liveCount }) => (
+            <CategoryCard category={category} count={count} liveCount={liveCount} />
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Currently Building -->
+    {
+      currentlyBuilding.length > 0 && (
+        <section
+          aria-labelledby="building-heading"
+          class="py-14 sm:py-16 border-b border-[var(--border-subtle)] space-y-8"
+        >
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p class="text-xs font-mono-meta uppercase tracking-wider text-[var(--accent-primary)] font-medium">
+                On the Workbench
+              </p>
+              <h2
+                id="building-heading"
+                class="mt-1 text-[length:var(--text-h2)] font-serif-editorial font-semibold"
+              >
+                Currently Building
+              </h2>
+            </div>
+            <a
+              href="/projects/?status=building"
+              class="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-primary)] hover:underline no-underline"
+            >
+              <span>Filter active builds</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {currentlyBuilding.map((project) => (
+              <ProjectCard project={project} variant="grid" />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Latest Lab Notes + About Split -->
+    <section
+      class="py-14 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"
+    >
+      <div class="lg:col-span-7 space-y-6">
+        <div class="flex items-end justify-between gap-4">
+          <div>
+            <p
+              class="text-xs font-mono-meta uppercase tracking-wider text-[var(--accent-primary)] font-medium"
+            >
+              Build Log
+            </p>
+            <h2
+              class="mt-1 text-[length:var(--text-h2)] font-serif-editorial font-semibold"
+            >
+              Latest Lab Notes
+            </h2>
+          </div>
+          <div class="flex items-center gap-4 text-xs font-mono-meta">
+            <a
+              href="/rss.xml"
+              class="inline-flex items-center gap-1 text-[var(--ink-secondary)] hover:text-[var(--accent-primary)] no-underline"
+            >
+              <Rss size={13} aria-hidden="true" />
+              <span>RSS</span>
+            </a>
+            <a
+              href="/lab-notes/"
+              class="text-[var(--accent-primary)] hover:underline font-medium no-underline"
+            >
+              All notes →
+            </a>
+          </div>
+        </div>
+
+        <StatusTimeline
+          notes={labNotes.slice(0, 4)}
+          showProjectLink={true}
+          projectTitleMap={projectTitleMap}
+        />
+      </div>
+
+      <div class="lg:col-span-5">
+        <Card padding="lg" class="space-y-5 bg-[var(--bg-subtle)]">
+          <p
+            class="text-xs font-mono-meta uppercase tracking-wider text-[var(--accent-primary)] font-medium"
+          >
+            About the Builder
+          </p>
+          <h2 class="text-2xl font-serif-editorial font-semibold">
+            Why a personal AI hub?
+          </h2>
+          <p class="text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed">
+            {SITE_CONFIG.bio}
+          </p>
+          <p class="text-sm text-[var(--ink-secondary)] leading-relaxed">
+            Each project here runs as its own lightweight application—kept honest with
+            explicit model notes, human-in-the-loop checkpoints, and zero vendor lock-in.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-3">
+            <Button href="/about/" variant="outline" size="sm"> More about Vimal </Button>
+            <Button href="/contact/" variant="ghost" size="sm"> Get in touch → </Button>
+          </div>
+        </Card>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

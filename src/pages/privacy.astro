@@ -1,0 +1,72 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import { SITE_CONFIG } from '@/site.config';
+---
+
+<BaseLayout
+  title="Privacy Policy"
+  description={`Plain-English privacy policy for ${SITE_CONFIG.domain}: zero cookies, zero ad trackers, self-hosted assets.`}
+>
+  <div
+    class="mx-auto max-w-[var(--container-max)] px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8"
+  >
+    <Breadcrumbs items={[{ label: 'Privacy' }]} />
+
+    <div class="editorial-prose">
+      <h1>Privacy Policy</h1>
+      <p class="text-xs font-mono-meta text-[var(--ink-muted)]">
+        Last updated: December 4, 2026
+      </p>
+
+      <h2>1. The short version</h2>
+      <p>
+        This portfolio hub (<code>{SITE_CONFIG.domain}</code>) sets <strong
+          >no tracking cookies</strong
+        >, loads <strong>no third-party advertising or analytics SDKs by default</strong>,
+        and serves all fonts, icons, search indexes, and images directly from this domain.
+      </p>
+
+      <h2>2. What stays solely on your device</h2>
+      <ul>
+        <li>
+          <strong>Theme preference:</strong> When you switch between Light, Dark, or System
+          mode, your browser stores a single local preference key (<code
+            >vimal-hub-theme</code
+          >) in <code>localStorage</code>. It is never transmitted to a server.
+        </li>
+        <li>
+          <strong>Search queries:</strong> Site search runs locally inside your browser using
+          static Pagefind index files—nothing you type in the search box is sent to an external
+          search API.
+        </li>
+      </ul>
+
+      <h2>3. Hosting &amp; network logs</h2>
+      <p>
+        <code>{SITE_CONFIG.domain}</code> is served statically through Cloudflare’s edge network,
+        which processes standard HTTP request metadata (such as IP address and user-agent) transiently
+        for DDoS protection, TLS termination, and basic traffic delivery under Cloudflare’s
+        privacy policy.
+      </p>
+
+      <h2>4. Separate subdomain agents</h2>
+      <p>
+        Individual AI projects linked from this hub (for example, apps hosted on <code
+          >&lt;project&gt;.{SITE_CONFIG.domain}</code
+        >) operate as separate applications. Each project’s detail page on this hub
+        clearly states where it runs, whether inputs remain local in your browser or call
+        a model provider, and whether it uses Bring-Your-Own-Key (BYOK) access. Never
+        paste sensitive medical records, account numbers, or secrets into any public web
+        demo.
+      </p>
+
+      <h2>5. Contact</h2>
+      <p>
+        Questions about privacy can be sent directly to <a
+          href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a
+        >.
+      </p>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,61 @@
+---
+title: "Clinician Visit Prep Brief"
+slug: "visit-prep-brief"
+summary: "Organizes scattered symptom notes and lab terms into a calm one-page brief for your 15-minute doctor visit."
+category: "health"
+type: "agent"
+status: "live"
+tags:
+  - "patient-literacy"
+  - "appointment-prep"
+  - "printable"
+  - "privacy"
+startedDate: 2026-04-02
+updatedDate: 2026-11-26
+featured: true
+isSample: true
+cover:
+  src: "../../assets/covers/cover-lab-brief.png"
+  alt: "Printable one-page patient preparation brief with timeline and five prioritized clinician questions."
+gallery: []
+links:
+  appUrl: "https://prep.vimalsingh.com"
+  demoUrl: "https://prep.vimalsingh.com/?example=annual-physical"
+  repoUrl: "https://github.com/vimalsingh/visit-prep-brief"
+techStack:
+  - "Cloudflare Workers"
+  - "TypeScript"
+  - "Print CSS"
+capabilities:
+  - "Chronological symptom & medication change timeline"
+  - "Plain-language glossary for unfamiliar lab markers"
+  - "Prioritized top-5 questions for a short appointment"
+  - "Clean one-page print layout for bringing to clinic"
+agentInfo:
+  model: "Provider-agnostic OpenAI-compatible (stateless zero-retention)"
+  runsOn: "Cloudflare Workers (ephemeral) or Local Ollama"
+  tools:
+    - "Timeline structurer"
+    - "Diagnostic-claim refusal guardrail"
+  humanInTheLoop: "Explicitly refuses to diagnose or alter medications; produces questions for your licensed clinician."
+  costToUse: "free"
+disclaimerLevel: "health"
+visibility: "public"
+---
+
+## Why I built it
+
+Routine medical appointments often last 12 to 15 minutes. Walking in flustered with notes scattered across your phone means walking out remembering the most important question in the parking lot.
+
+## What it can do
+
+Jot down rough notes—when a symptom started, what makes it better or worse, and any lab terms you want explained—or explore a synthetic annual-physical example. The agent structures a crisp **1-page printable sheet**: a clean timeline at the top and 5 prioritized questions at the bottom.
+
+## How it works
+
+- **Hard refusal boundaries:** System and output validators block diagnostic probabilities or medication dosing advice, steering strictly toward question formulation and terminology definitions.
+- **Zero server storage:** No database, no user accounts, and no analytics scripts—notes exist only in memory to render your printable page.
+
+## What I learned
+
+Designing around the **artifact a physician actually wants to read in 45 seconds** (concise timeline + 3–5 clear questions) made the tool dramatically calmer and safer than an open-ended medical chatbot.
