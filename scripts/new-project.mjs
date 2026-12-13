@@ -15,6 +15,7 @@ import readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 
 const VALID_CATEGORIES = [
+  'riyaaz',
   'tech',
   'finance',
   'health',
@@ -29,6 +30,7 @@ const VALID_TYPES = ['agent', 'app', 'tool', 'experiment', 'dataset', 'write-up'
 const VALID_STATUSES = ['idea', 'building', 'beta', 'live', 'paused', 'archived'];
 
 const DEFAULT_DISCLAIMER_BY_CATEGORY = {
+  riyaaz: 'health',
   tech: 'none',
   finance: 'finance',
   health: 'health',
@@ -147,6 +149,7 @@ async function main() {
   }
 
   const coverMap = {
+    riyaaz: 'cover-riyaaz.png',
     tech: 'cover-tech.png',
     finance: 'cover-finance.png',
     health: 'cover-health.png',

@@ -142,7 +142,6 @@ const projectJsonLd = {
           }
           <Badge kind="status" status={data.status} />
           <Badge kind="type" projectType={data.type} />
-          {data.isSample && <Badge kind="sample" label="Sample project (replaceable)" />}
           {data.visibility === 'draft' && <Badge kind="draft" />}
           <span class="text-xs font-mono-meta text-[var(--ink-muted)]">
             Updated{' '}

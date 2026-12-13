@@ -1,0 +1,67 @@
+---
+title: "Riyaaz — Hindustani Classical Vocal Practice"
+slug: "riyaaz"
+summary: "Calm, offline-ready Hindustani vocal practice studio for beginners: tanpura, tabla, live pitch ladder, vowel warm-ups, Kharaj, and daily sessions."
+category: "riyaaz"
+type: "app"
+status: "beta"
+tags:
+  - "hindustani-music"
+  - "web-audio"
+  - "pwa"
+  - "offline-first"
+  - "pitch-detection"
+startedDate: 2026-12-05
+updatedDate: 2026-12-05
+featured: true
+isSample: false
+cover:
+  src: "../../assets/covers/cover-riyaaz.png"
+  alt: "Editorial crimson sound-wave illustration for Riyaaz Hindustani classical vocal practice app."
+gallery: []
+links:
+  appUrl: "https://riyaaz.vimalsingh.com"
+techStack:
+  - "Preact"
+  - "TypeScript"
+  - "Web Audio API"
+  - "AudioWorklet"
+  - "Canvas 2D"
+  - "IndexedDB"
+  - "PWA"
+capabilities:
+  - "4-string jawari Tanpura (12 pitches, Pa/Ma/Ni, ±50¢ fine-tune)"
+  - "Colorblind-safe live Swara pitch ladder & isolated spectrum"
+  - "5-vowel warm-ups, Male/Female Morning Kharaj & 28-day curriculum"
+  - "Deterministic 10–60 min hands-free session builder with rest breaks"
+  - "100% local mic processing, IndexedDB takes & offline PWA"
+agentInfo:
+  model: "none (rule-based, no AI model)"
+  runsOn: "100% Browser (Cloudflare Pages static PWA)"
+  tools:
+    - "AudioWorklet McLeod Pitch Method"
+    - "Web Audio Tanpura, Tabla & Formant Synth"
+    - "Screen Wake Lock & IndexedDB"
+  humanInTheLoop: "Practice aid built to support—never replace—learning from a guru; includes vocal health guardrails and master output limiter."
+  costToUse: "free"
+disclaimerLevel: "health"
+visibility: "public"
+---
+
+## Why I built it
+
+Early-morning vocal riyaaz shouldn't require juggling three separate apps, fighting harsh bright screens at 5:30 AM, or trusting cloud services with microphone audio. I wanted a single, quiet, offline-capable studio built around how beginners actually learn: tanpura first to root in *Sa*, live visual pitch feedback in both Just Intonation and Equal Temperament, and structured daily sessions that respect vocal rest.
+
+## What it can do
+
+- **Practice Setup Panel (always on top):** 12-pitch Tanpura (`Pa / Ma / Ni` first string, `±50¢` fine-tune), 6-taal Tabla (`Keherwa`, `Dadra`, `Rupak`, `Jhaptaal`, `Ektaal`, `Teentaal` — off by default so beginners focus on *sur* first), raw-mode Microphone with "Find my Sa", and local take recording with A/B tanpura playback.
+- **Live Sur Visuals:** Colorblind-safe dual-layer Swara pitch ladder (dashed teal Tanpura vs. solid vermillion Voice + in-tune glow) and isolated Waveform/Spectrum analysers, plus a *Reduce motion* mode and a glare-free *Low-Light Dawn* theme.
+- **Structured Riyaaz Lessons:** Configurable 5-vowel warm-ups (`आ ई इ ओ उ`), Male/Female Morning Kharaj demos, and a deterministic 10–60 minute Session Builder that automatically adds 1-minute water & vocal rest breaks on sessions of 40+ minutes.
+
+## How it works
+
+Riyaaz v1 uses **no AI or LLM calls**—every musical ratio, curriculum day, taal theka, and vocal formant filter is deterministic TypeScript and Zod-validated JSON running 100% locally in the browser. Microphone audio never leaves your device, all output routes through a master safety limiter (`DynamicsCompressorNode`), and a custom Service Worker enables full offline practice on phones.
+
+## What I learned
+
+Separating the Tanpura and Microphone into completely isolated `AnalyserNode` paths—and keeping microphone monitoring off by default—prevents feedback squeals and keeps the live pitch trace crisp when practicing with wired headphones.

@@ -8,6 +8,7 @@
 export type DisclaimerLevel = 'none' | 'general' | 'health' | 'finance' | 'spiritual';
 
 export type CategoryIconName =
+  | 'AudioWaveform'
   | 'Cpu'
   | 'Landmark'
   | 'HeartPulse'
@@ -42,6 +43,20 @@ export interface CategoryDefinition {
 }
 
 export const CATEGORIES = [
+  {
+    slug: 'riyaaz',
+    label: 'Riyaaz',
+    shortDescription:
+      'Hindustani classical music training: daily vocal practice, sur and taal, built for learners.',
+    intro:
+      'Hindustani classical music training: daily vocal practice, sur and taal, built for learners. Calm, offline-ready practice instruments designed to support—never replace—learning from a guru.',
+    icon: 'AudioWaveform',
+    accentLight: '#8C1D2C',
+    tintLight: '#FBECEF',
+    accentDark: '#F28895',
+    tintDark: '#2E171B',
+    defaultDisclaimer: 'health',
+  },
   {
     slug: 'tech',
     label: 'Tech',

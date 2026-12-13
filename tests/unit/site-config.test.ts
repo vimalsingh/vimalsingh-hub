@@ -18,10 +18,10 @@ describe('SITE_CONFIG single source of truth', () => {
     expect(SITE_CONFIG.socials).toEqual([]);
   });
 
-  it('defines all 8 unique categories with light & dark AA accent tokens', () => {
-    expect(CATEGORIES.length).toBe(8);
+  it('defines all 9 unique categories with light & dark AA accent tokens', () => {
+    expect(CATEGORIES.length).toBe(9);
     const uniqueSlugs = new Set(CATEGORY_SLUGS);
-    expect(uniqueSlugs.size).toBe(8);
+    expect(uniqueSlugs.size).toBe(9);
 
     for (const cat of CATEGORIES) {
       expect(cat.accentLight).toMatch(/^#[0-9a-fA-F]{6}$/);
@@ -30,7 +30,8 @@ describe('SITE_CONFIG single source of truth', () => {
     }
   });
 
-  it('enforces Honest-AI disclaimers on finance, health, fitness, and spirituality', () => {
+  it('enforces Honest-AI disclaimers on riyaaz, finance, health, fitness, and spirituality', () => {
+    expect(getCategoryBySlug('riyaaz')?.defaultDisclaimer).toBe('health');
     expect(getCategoryBySlug('finance')?.defaultDisclaimer).toBe('finance');
     expect(getCategoryBySlug('health')?.defaultDisclaimer).toBe('health');
     expect(getCategoryBySlug('fitness')?.defaultDisclaimer).toBe('health');

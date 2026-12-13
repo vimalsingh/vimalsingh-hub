@@ -28,6 +28,15 @@ function textPath(font, text, x, y, size, fill) {
 
 const covers = [
   {
+    file: 'cover-riyaaz.png',
+    domain: 'RIYAAZ · HINDUSTANI VOCAL PRACTICE',
+    title: 'Daily Sur & Taal Studio',
+    subtitle: 'Tanpura · Tabla · Live pitch ladder · Offline PWA',
+    accent: '#8C1D2C',
+    tint: '#FBECEF',
+    motif: 'wave',
+  },
+  {
     file: 'cover-tech.png',
     domain: 'TECH · ARCHITECTURE & DEV AGENTS',
     title: 'Systems & Code Companions',

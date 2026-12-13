@@ -1,7 +1,7 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "node_modules", "agent-starter"],
+  "exclude": ["dist", "node_modules", "agent-starter", "riyaaz"],
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {

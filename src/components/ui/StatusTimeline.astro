@@ -53,7 +53,6 @@ const kindLabels: Record<LabNoteEntry['data']['kind'], string> = {
               </time>
               <span aria-hidden="true">·</span>
               <Badge kind="neutral" label={kindLabels[note.data.kind]} />
-              {note.data.isSample && <Badge kind="sample" />}
               {showProjectLink && projSlug && (
                 <a
                   href={`/projects/${projSlug}/`}

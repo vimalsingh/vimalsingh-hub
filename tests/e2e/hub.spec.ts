@@ -11,14 +11,21 @@ const AXE_ROUTES = [
 ];
 
 test.describe('Personal AI Project Hub — Core UX & Architecture', () => {
-  test('Home page renders identity, computed stats, featured cards, and 8 categories', async ({
+  test('Home page renders identity, computed stats, featured cards, and 9 categories including Riyaaz', async ({
     page,
   }) => {
     await page.goto('/');
     await expect(page.locator('h1')).toContainText('Product mind, builder’s hands');
-    await expect(page.getByLabel('Portfolio summary statistics')).toContainText('8');
+    await expect(page.getByLabel('Portfolio summary statistics')).toContainText('9');
+    await expect(page.locator('#categories')).toContainText('Riyaaz');
     await expect(page.locator('#categories')).toContainText('Everyday Life');
     await expect(page.locator('#categories')).toContainText('Spirituality');
+
+    await page.goto('/category/riyaaz/');
+    await expect(page.locator('h1')).toContainText('Riyaaz');
+    await expect(page.locator('main')).toContainText(
+      'Hindustani Classical Vocal Practice'
+    );
   });
 
   test('Excludes draft projects from production build and directory', async ({
@@ -35,9 +42,9 @@ test.describe('Personal AI Project Hub — Core UX & Architecture', () => {
   test('Multi-facet filter bar syncs with URL query parameters and switches Grid/List/Board views', async ({
     page,
   }) => {
-    await page.goto('/projects/?category=finance');
+    await page.goto('/projects/?category=riyaaz');
     await expect(page.locator('#filter-results-count')).toContainText(
-      'Showing 1 of 8 projects'
+      'Showing 1 of 9 projects'
     );
 
     await page.locator('[data-view-btn="board"]').click();
@@ -46,7 +53,7 @@ test.describe('Personal AI Project Hub — Core UX & Architecture', () => {
 
     await page.locator('#filter-reset-btn').click();
     await expect(page.locator('#filter-results-count')).toContainText(
-      'Showing 8 of 8 projects'
+      'Showing 9 of 9 projects'
     );
   });
 

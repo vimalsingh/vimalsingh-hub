@@ -65,6 +65,8 @@
   --status-archived-dot: #7d7670;
 
   /* Per-Category Accents (Light) */
+  --cat-riyaaz: #8c1d2c;
+  --cat-riyaaz-tint: #fbecef;
   --cat-tech: #214e82;
   --cat-tech-tint: #edf3fa;
   --cat-finance: #1a6142;
@@ -164,6 +166,8 @@
   --status-archived-dot: #8c847b;
 
   /* Per-Category Accents (Dark) */
+  --cat-riyaaz: #f28895;
+  --cat-riyaaz-tint: #2e171b;
   --cat-tech: #82b4f2;
   --cat-tech-tint: #1a2533;
   --cat-finance: #6cd19e;
@@ -332,6 +336,10 @@ h4 {
 }
 
 /* Category Dynamic CSS Variable Mapping */
+[data-category='riyaaz'] {
+  --cat-accent: var(--cat-riyaaz);
+  --cat-tint: var(--cat-riyaaz-tint);
+}
 [data-category='tech'] {
   --cat-accent: var(--cat-tech);
   --cat-tint: var(--cat-tech-tint);
