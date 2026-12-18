@@ -30,8 +30,7 @@ describe('SITE_CONFIG single source of truth', () => {
     }
   });
 
-  it('enforces Honest-AI disclaimers on riyaaz, finance, health, fitness, and spirituality', () => {
-    expect(getCategoryBySlug('riyaaz')?.defaultDisclaimer).toBe('health');
+  it('enforces Honest-AI disclaimers on finance, health, fitness, and spirituality', () => {
     expect(getCategoryBySlug('finance')?.defaultDisclaimer).toBe('finance');
     expect(getCategoryBySlug('health')?.defaultDisclaimer).toBe('health');
     expect(getCategoryBySlug('fitness')?.defaultDisclaimer).toBe('health');

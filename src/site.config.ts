@@ -55,7 +55,7 @@ export const CATEGORIES = [
     tintLight: '#FBECEF',
     accentDark: '#F28895',
     tintDark: '#2E171B',
-    defaultDisclaimer: 'health',
+    defaultDisclaimer: 'none',
   },
   {
     slug: 'tech',
